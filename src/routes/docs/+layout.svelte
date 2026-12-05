@@ -301,6 +301,14 @@
 </div>
 
 <style>
+
+  a {
+    color: var(--fds-accent-default);         /* Text color */
+    text-decoration: none;  /* Removes underline */
+    font-size: 16px;        /* Font size */
+    font-family: Arial, sans-serif;  /* Font family */
+}
+
   .docs-layout {
 	background: var(--fds-solid-background-base);
     display: flex;
@@ -385,10 +393,19 @@
     box-sizing: border-box;
   }
 
+  :global(.docs-content img), img {
+  max-width: 100%;       /* make inline images responsive */
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  border: 1px solid var(--fds-card-stroke-default);
+  margin: 16px 0;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  }
+
   :global(.docs-content) {
     font-size: 16px;
-    text-align: justify;
-    text-justify: inter-word;
   }
 
   @media (max-width: 768px) {

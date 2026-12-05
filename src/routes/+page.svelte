@@ -1,28 +1,18 @@
 <script lang="ts">
-	// Import Fluent Svelte components and theme
-	import * as Fluent from 'fluent-svelte';
-	import 'fluent-svelte/theme.css';
-	import { goto } from '$app/navigation';
-function scrollToSection() {
-  const target = document.getElementById('main-content');
-  if (!target) return;
+    // Import Fluent Svelte components and theme
+    	import * as Fluent from 'fluent-svelte';
+    	import 'fluent-svelte/theme.css';
+    	import { goto } from '$app/navigation';
+    function scrollToSection() {
+      const target = document.getElementById('main-content');
+      if (!target) return;
 
-  const top = target.getBoundingClientRect().top + window.scrollY; // absolute position
-  window.scrollTo({
-    top: top - 100, // 80px above
-    behavior: 'smooth'
-  });
-}
-
-	let mouseX = 50; // percent
-	let mouseY = 50;
-
-	function handleMouseMove(event: MouseEvent) {
-		const el = event.currentTarget as HTMLElement;
-		const rect = el.getBoundingClientRect();
-		mouseX = ((event.clientX - rect.left) / rect.width) * 100;
-		mouseY = ((event.clientY - rect.top) / rect.height) * 100;
-	}
+      const top = target.getBoundingClientRect().top + window.scrollY; // absolute position
+      window.scrollTo({
+        top: top - 100, // 80px above
+        behavior: 'smooth'
+      });
+    }
 </script>
 
 <!-- Head Section -->
@@ -30,7 +20,7 @@ function scrollToSection() {
     <title>Ivirius Community - Home</title>
     <meta name="description" content="Ivirius Community official website" />
     <meta name="author" content="Ivirius Community" />
-    <meta name="theme-color" content="#6ba4ff" />
+    <meta name="theme-color" content="#74b67f" />
 
     <meta property="og:title" content="Ivirius Community - Home" />
     <meta property="og:description" content="Ivirius Community official website" />
@@ -49,454 +39,481 @@ function scrollToSection() {
 </svelte:head>
 
 <div class="hero-wrapper">
-	<main
-		class="landing-page"
-		on:mousemove={handleMouseMove}
-		style="--mouse-x:{mouseX}%; --mouse-y:{mouseY}%"
-	>
-		<!-- Blurred background layer -->
-		<div class="background-layer"></div>
+    <main class="landing-page">
+        <!-- Blurred background layer -->
+        <div class="background-layer"></div>
 
-		<!-- All interactive/content elements -->
-		<div class="landing-content">
-			<div class="glow"></div>
+        <!-- All interactive/content elements -->
+        <div class="landing-content">
+            <div class="hero-section">
+                <div class="hero-content">
+                    <div class="logo-row">
+                        <img src="./favicon.png" alt="Ivirius Logo" />
+                        <p>Ivirius Community</p>
+                    </div>
 
-			<div class="logo-row">
-				<img src="./favicon.png" alt="Ivirius Logo" />
-				<p>Ivirius Community</p>
-			</div>
+                    <h2 style="font-size: 24px; margin-top: 16px;">Rebound v0.0.11 - A Brand New Start</h2>
+                    <p style="font-size: 14px;">The first mainstream release of Rebound, rebuilt from the ground up.</p>
 
-			<h1 class="shimmer-text">Fluent design, brought to you everywhere.</h1>
-			<p class="sub-text">Grow together, develop for the people.</p>
+                    <Fluent.Button variant="accent" class="download-button" style="margin-top: 8px;" onclick={()=> goto('/download/rebound')}>
+                        <div style="display: flex; align-items: center; gap: 12px; padding: 4px;">
+                            <img src="/rebound/ReboundHub.png" width="24" height="24" alt="" />
+                            <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
+                                <span>Download Rebound Hub</span>
+                                <span style="margin-top: -8px; font-size: 10px; opacity: 0.75;">
+								x64 and ARM64, MSIX bundle
+							</span>
+                            </div>
+                        </div>
+                    </Fluent.Button>
+                </div>
 
-			<div class="button-row">
-				<Fluent.Button variant="accent" onclick={() => goto('/download/ivirius-text-editor-plus')}
-					>Ivirius Text Editor Plus</Fluent.Button
-				>
-				<Fluent.Button>Ivirius Text Editor</Fluent.Button>
-				<Fluent.Button>Rebound</Fluent.Button>
-			</div>
-			<div class="button-row">
-				<Fluent.Button onclick={() => scrollToSection()} variant="hyperlink">
-					<div class="button-row" style="margin-top: 4px; margin-bottom: 4px;">
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							viewBox="0 0 20 20"
-							width="16"
-							height="16"
-							fill="currentColor"
-							style="margin-top: auto; margin-bottom: auto; margin-right: 4px;"
-						>
-							<path
-								d=" M 18.339844 10.830078 C 18.339844 11.057943 18.255207 11.256511 18.085938 11.425781 L 9.794922 19.716797 C 9.703775 19.807943 9.609375 19.87793 9.511719 19.926758 C 9.414062 19.975586 9.30013 20 9.169922 20 C 8.935547 20 8.736979 19.918619 8.574219 19.755859 L 0.244141 11.425781 C 0.08138 11.263021 0 11.064453 0 10.830078 C 0 10.602214 0.08138 10.406901 0.244141 10.244141 C 0.406901 10.081381 0.602214 10 0.830078 10 C 1.064453 10 1.263021 10.081381 1.425781 10.244141 L 8.330078 17.148438 L 8.330078 0.830078 C 8.330078 0.712891 8.352864 0.603842 8.398438 0.50293 C 8.44401 0.40202 8.504231 0.314129 8.579102 0.239258 C 8.653971 0.164389 8.741861 0.105795 8.842773 0.063477 C 8.943685 0.02116 9.052734 0 9.169922 0 C 9.397786 0 9.593099 0.081381 9.755859 0.244141 C 9.918619 0.406902 10 0.602215 10 0.830078 L 10 17.158203 L 16.914062 10.244141 C 17.076822 10.081381 17.272135 10 17.5 10 C 17.617188 10 17.726236 10.021159 17.827148 10.063477 C 17.928059 10.105795 18.015949 10.164389 18.09082 10.239258 C 18.165689 10.314128 18.22591 10.402019 18.271484 10.50293 C 18.317057 10.603842 18.339844 10.712891 18.339844 10.830078 Z"
-							/>
-						</svg>
-						<Fluent.TextBlock>Ready to dive in?</Fluent.TextBlock>
-					</div>
-				</Fluent.Button>
-			</div>
-		</div>
-	</main>
-</div>
+                <div class="hero-image-container">
+                    <img class="hero-image"
+    loading="eager" src="/rebound/ReboundHubScreenshot.png" alt="Rebound" />
+                </div>
+            </div>
+    </main>
+    </div>
 
-<h1 id="main-content" class="center-text">Welcome!</h1>
+    <h1 id="main-content" class="center-text">Welcome!</h1>
 
-<p class="center-text description">
-	Learn more about our products, community, and the people that help shape them!
-</p>
+    <p class="center-text description">
+        Learn more about our products, community, and the people that help shape them!
+    </p>
 
-<div class="cards-container">
-	<div class="card">
-		<img src="./ivrPreviewCard.png" alt="Ivirius Text Editor preview" class="card-image" />
-		<div class="card-content">
-			<div>
-				<h2 class="card-title">Ivirius Text Editor</h2>
-				<p class="card-description">
-					The #1 WinUI WordPad replacement in the Microsoft Store. Keep your documents updated with
-					autosave, multitask with tabs, use Windows voice typing, view your document in dark mode,
-					and more!
-				</p>
-			</div>
-			<div class="card-footer">
-				<Fluent.Button
-					variant="accent"
-					onclick={() =>
-						(window.location.href =
-							'https://apps.microsoft.com/detail/9mv281zzf51p?hl=en-US&gl=US')}
-					>Download</Fluent.Button
-				>
-				<Fluent.Button onclick={() => (window.location.href = 'https://dsc.gg/ivirius')}
-					>Join Beta</Fluent.Button
-				>
-				<Fluent.Button variant="hyperlink">Learn more</Fluent.Button>
-			</div>
-		</div>
-	</div>
+    <div class="cards-container">
 
-	<div class="card">
-		<img
-			src="./ivrPlusPreviewCard.png"
-			alt="Ivirius Text Editor Plus preview"
-			class="card-image cover"
-		/>
-		<div class="card-content">
-			<div>
-				<h2 class="card-title">Ivirius Text Editor Plus</h2>
-				<p class="card-description">
-					The best WinUI WordPad replacement with advanced features. Draw and insert tables, write
-					with generative AI, apply stunning themes, manage your workflow with the homepage,
-					customize the layout as you desire, use vertical tabs and ribbon, and so much more!
-				</p>
-			</div>
-			<div class="card-footer">
-				<Fluent.Button
-					variant="accent"
-					onclick={() =>
-						(window.location.href =
-							'https://apps.microsoft.com/detail/9n4t9h9182j5?hl=en-US&gl=US')}
-					>Buy for $2.99</Fluent.Button
-				>
-				<Fluent.Button variant="hyperlink">Learn more</Fluent.Button>
-			</div>
-		</div>
-	</div>
+        <div class="card">
+            <img src="./ivrPreviewCard.png" alt="Ivirius Text Editor preview" class="card-image" />
+            <div class="card-content">
+                <div>
+                    <h2 class="card-title">Ivirius Text Editor</h2>
+                    <p class="card-description">
+                        The #1 WinUI WordPad replacement in the Microsoft Store. Keep your documents updated with autosave, multitask with tabs, use Windows voice typing, view your document in dark mode, and more!
+                    </p>
+                </div>
+                <div class="card-footer">
+                    <Fluent.Button style="width: 120px;" variant="accent" onclick={()=>
+                        (window.location.href = 'https://apps.microsoft.com/detail/9mv281zzf51p?hl=en-US&gl=US')} >Download
+                    </Fluent.Button>
+                    <Fluent.Button style="width: 120px;">Learn more</Fluent.Button>
+                </div>
+            </div>
+        </div>
 
-	<div class="card">
-		<img src="./reboundPreviewCard.png" alt="Rebound preview" class="card-image" />
-		<div class="card-content">
-			<div>
-				<h2 class="card-title">Rebound</h2>
-				<p class="card-description">
-					Make your Windows truly consistent with Rebound. The first safe FOSS Windows mod with
-					WinUI 3 applets to replace every deprecated Windows tool. Featuring apps like Files,
-					Ambie, Character Map UWP, Lively Wallpaper, Wino Mail, and so many others!
-				</p>
-			</div>
-			<div class="card-footer">
-				<Fluent.Button
-					variant="accent"
-					onclick={() => (window.location.href = 'https://ivirius.com/download/rebound/')}
-					disabled={false}>Download</Fluent.Button
-				>
-				<Fluent.Button
-					onclick={() => (window.location.href = 'https://github.com/IviriusCommunity/Rebound')}
-					>Contribute</Fluent.Button
-				>
-				<Fluent.Button variant="hyperlink">Learn more</Fluent.Button>
-			</div>
-		</div>
-	</div>
+        <div class="card">
+            <img src="./ivrPlusPreviewCard.png" alt="Ivirius Text Editor Plus preview" class="card-image cover" />
+            <div class="card-content">
+                <div>
+                    <h2 class="card-title">Ivirius Text Editor Plus</h2>
+                    <p class="card-description">
+                        The best WinUI WordPad replacement with advanced features. Draw and insert tables, write with generative AI, apply stunning themes, manage your workflow with the homepage, customize the layout as you desire, use vertical tabs and ribbon, and so much more!
+                    </p>
+                </div>
+                <div class="card-footer">
+                    <Fluent.Button variant="accent" style="width: 120px;" onclick={()=>
+                        (window.location.href = 'https://apps.microsoft.com/detail/9n4t9h9182j5?hl=en-US&gl=US')} >Buy for $2.99</Fluent.Button>
+                    <Fluent.Button style="width: 120px;">Learn more</Fluent.Button>
+                </div>
+            </div>
+        </div>
 
-	<div class="card">
-		<img src="./discordPreviewCard.png" alt="Discord Server Card" class="card-image" />
-		<div class="card-content">
-			<div>
-				<h2 class="card-title">Discord Server</h2>
-				<p class="card-description">
-					Get early access to apps, talk to community members and project developers, ask questions,
-					contribute, and learn more about Windows development!
-				</p>
-			</div>
-			<div class="card-footer">
-				<Fluent.Button
-					variant="accent"
-					onclick={() => (window.location.href = 'https://ivirius.com/discord/')}>Join</Fluent.Button
-				>
-			</div>
-		</div>
-	</div>
+        <div class="card">
+            <img src="./reboundPreviewCard.png" alt="Rebound preview" class="card-image" />
+            <div class="card-content">
+                <div>
+                    <h2 class="card-title">Rebound</h2>
+                    <p class="card-description">
+                        Make your Windows truly consistent with Rebound. The first Windows mod built with WinUI apps to replace (almost) every deprecated Windows tool, with additional functionality. Featuring apps like Files, Ambie, Character Map UWP, Lively Wallpaper, Wino Mail, and others.
+                    </p>
+                </div>
+                <div class="card-footer">
+                    <Fluent.Button variant="accent" style="width: 120px;" onclick={()=> (window.location.href = 'https://ivirius.com/download/rebound/')} disabled={false}>Download
+                    </Fluent.Button>
+                    <Fluent.Button style="width: 120px;">Learn more</Fluent.Button>
+                </div>
+            </div>
+        </div>
 
-	<div class="card">
-		<img src="./fluxerPreviewCard.png" alt="Fluxer Server Card" class="card-image" />
-		<div class="card-content">
-			<div>
-				<h2 class="card-title">Fluxer Server</h2>
-				<p class="card-description">
-					Our official Discord server mirror on Fluxer.
-				</p>
-			</div>
-			<div class="card-footer">
-				<Fluent.Button
-					variant="accent"
-					onclick={() => (window.location.href = 'https://ivirius.com/fluxer/')}>Join</Fluent.Button
-				>
-			</div>
-		</div>
-	</div>
-</div>
+        <div class="card">
+            <img src="./discordPreviewCard.png" alt="Discord Server Card" class="card-image" />
+            <div class="card-content">
+                <div>
+                    <h2 class="card-title">Discord Server</h2>
+                    <p class="card-description">
+                        Get early access to apps, talk to community members and project developers, ask questions, contribute, and learn more about Windows development!
+                    </p>
+                </div>
+                <div class="card-footer">
+                    <Fluent.Button style="width: 120px;" variant="accent" onclick={()=> (window.location.href = 'https://ivirius.com/discord/')}>Join</Fluent.Button>
+                </div>
+            </div>
+        </div>
 
-<!-- Styles -->
-<style>
-	/* Import theme */
-	@import url('https://unpkg.com/fluent-svelte/theme.css');
+        <div class="card">
+            <img src="./fluxerPreviewCard.png" alt="Fluxer Server Card" class="card-image" />
+            <div class="card-content">
+                <div>
+                    <h2 class="card-title">Fluxer Server</h2>
+                    <p class="card-description">
+                        Our official Discord server mirror on Fluxer; channels are bridged with our Discord server and messages are synchronized.
+                    </p>
+                </div>
+                <div class="card-footer">
+                    <Fluent.Button style="width: 120px;" variant="accent" onclick={()=> (window.location.href = 'https://ivirius.com/fluxer/')}>Join</Fluent.Button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-	/* Base styles to ensure proper styling */
-	:global(body) {
-		background-color: var(--fds-solid-background-base);
-		color: var(--fds-text-primary);
-	}
+    <!-- Styles -->
+    <style>
+        /* Import theme */
+        	@import url('https://unpkg.com/fluent-svelte/theme.css');
 
-	/* Centered Text */
-	.center-text {
-		display: flex;
-		justify-content: center;
-		text-align: center;
-		font-size: 40px;
-	}
+        	/* Base styles to ensure proper styling */
+        	:global(body) {
+        		background-color: var(--fds-solid-background-base);
+        		color: var(--fds-text-primary);
+        	}
 
-	.description {
-		font-size: 16px;
-		margin: 0 25px 30px 25px;
-	}
+        	/* Centered Text */
+        	.center-text {
+        		display: flex;
+        		justify-content: center;
+        		text-align: center;
+        		font-size: 40px;
+        	}
 
-	/* Cards Container Layout */
-	.cards-container {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 16px;
-		justify-content: center;
-		align-items: center;
-		padding: 20px;
-	}
+        	.description {
+        		font-size: 16px;
+        		margin: 0 25px 30px 25px;
+        	}
 
-	/* Individual Card Styles */
-	.card {
-		width: 500px;
-		height: 425px;
-		display: flex;
-		flex-direction: column;
-		border-radius: 6px;
-		border: 1px solid var(--fds-card-stroke-default);
-		box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-		overflow: hidden;
-		background: var(--fds-control-fill-default);
-		transition: transform 0.3s ease;
-	}
-	.card:hover {
-		transform: scale(1.02);
-	}
-	.card-image {
-		width: 100%;
-		height: 200px;
-		object-fit: cover;
-		border-radius: 0px;
-	}
+        	/* Cards Container Layout */
+        	.cards-container {
+        		display: flex;
+        		flex-wrap: wrap;
+        		gap: 16px;
+        		justify-content: center;
+        		align-items: center;
+        		padding: 20px;
+        	}
 
-	.card-content {
-		flex: 1;
-		padding: 16px;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-	}
+        	/* Individual Card Styles */
+        	.card {
+        		width: 500px;
+        		height: 480px;
+        		display: flex;
+        		flex-direction: column;
+        		border-radius: 8px;
+        		border: 1px solid var(--fds-card-stroke-default);
+        		box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        		overflow: hidden;
+        		background: var(--fds-control-fill-default);
+        		transition: transform 0.3s ease;
+        	}
+        	.card:hover {
+        		transform: scale(1.02);
+        	}
+        	.card-image {
+        		width: 100%;
+        		height: 240px;
+        		object-fit: cover;
+        		border-radius: 0px;
+        	}
 
-	.card-title {
-		margin-top: -4px;
-		font-size: 1.5em;
-		font-weight: bold;
-	}
+        	.card-content {
+        		flex: 1;
+        		padding: 16px;
+        		display: flex;
+        		flex-direction: column;
+        		justify-content: space-between;
+        	}
 
-	.card-description {
-		flex-grow: 1;
-		margin: 10px 0;
-		font-size: small;
-	}
+        	.card-title {
+        		margin-top: -4px;
+        		font-size: 1.5em;
+        		font-weight: bold;
+        	}
 
-	.card-footer {
-		background: var(--fds-control-fill-disabled);
-		margin: -16px;
-		padding: 16px;
-		gap: 8px;
-		display: flex;
-		justify-content: flex-end;
-		align-items: center;
-	}
+        	.card-description {
+        		flex-grow: 1;
+        		margin: 10px 0;
+        		font-size: small;
+        	}
 
-	.hero-wrapper {
-		position: relative;
-		height: calc(100vh + 20px);
-		margin-top: -80px;
-		overflow: hidden;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
+        	.card-footer {
+        		background: var(--fds-control-fill-disabled);
+        		margin: -16px;
+        		padding: 16px;
+        		gap: 8px;
+        		display: flex;
+        		justify-content: flex-end;
+        		align-items: center;
+        	}
 
-	h1 {
-		font-size: 2rem;
-		margin-bottom: 0.5rem;
-	}
+.hero-wrapper {
+    position: relative;
+    min-height: calc(100svh + 20px);
+    height: auto;
+    margin-top: -80px;
+    overflow: hidden;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+}
 
-	p {
-		font-size: 1rem;
-		margin-bottom: 1.5rem;
-		opacity: 0.9;
-	}
+        	h1 {
+        		font-size: 2rem;
+        		margin-bottom: 0.5rem;
+        	}
 
-	.landing-page {
-		position: relative;
-		width: 100vw;
-		height: 100vh;
-		overflow: hidden;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		background: #000;
-	}
+        	p {
+        		font-size: 1rem;
+        		margin-bottom: 1.5rem;
+        		opacity: 0.9;
+        	}
 
-	@media (prefers-color-scheme: light) {
-		.landing-page {
-			background: #fff;
-		}
-	}
+.landing-page {
+    position: relative;
+    width: 100%;
+    min-height: inherit;
+    height: auto;
+    padding: 100px clamp(20px, 4vw, 64px) 48px;
+    box-sizing: border-box;
 
-	/* Blurred background layer */
-	.background-layer {
-		position: absolute;
-		inset: 0;
-		background-image: url('/home-page/FluidTexturesHomePage.png'); /* correct path */
-		background-size: cover;
-		background-position: center;
-		filter: blur(80px);
-		opacity: 0.25;
-		pointer-events: none;
-		z-index: 0;
-	}
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-	/* Wrapper for all content above the background */
-	.landing-content {
-		position: relative;
-		z-index: 1;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-	}
+    overflow: hidden;
+    background: #000;
+}
 
-	/* Logo row */
-	.logo-row {
-		display: inline-flex;
-		align-items: center;
-		gap: 12px;
-		margin-bottom: -16px;
-	}
+        	@media (prefers-color-scheme: light) {
+        		.landing-page {
+        			background: #fff;
+        		}
+        	}
 
-	.logo-row img {
-		width: 50px;
-		height: auto;
-	}
+        	/* Blurred background layer */
+        	.background-layer {
+        		position: absolute;
+        		inset: 0;
+        		background-image: url('/home-page/FluidTexturesHomePage.png'); /* correct path */
+        		background-size: cover;
+        		background-position: center;
+        		filter: blur(80px);
+        		opacity: 0.25;
+        		pointer-events: none;
+        		z-index: 0;
+        	}
 
-	.logo-row p {
-		font-size: 20px;
-		font-weight: 650;
-		margin: 0;
-	}
+        	/* Wrapper for all content above the background */
+.landing-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding-left: clamp(20px, 4vw, 64px);
+    box-sizing: border-box;
+}
 
-	/* Button row */
-	.button-row {
-		display: flex;
-		gap: 8px;
-		flex-wrap: wrap;
-		justify-content: center;
-		margin-top: 16px;
-	}
+        	/* Logo row */
+        	.logo-row {
+        		display: inline-flex;
+        		align-items: center;
+        		gap: 12px;
+        		margin-bottom: -16px;
+        	}
 
-	/* Theme variables scoped to the landing page */
-	.landing-page {
-		--shimmer-gradient: linear-gradient(90deg, #ffffff, #bae6ff, #8b96ff, #9dfff2);
-		--subtext-color: rgba(255, 255, 255, 0.7);
-		--shadow-color: rgba(0, 0, 0, 0.6);
-	}
+        	.logo-row img {
+        		width: 50px;
+        		height: auto;
+        	}
 
-	/* Light mode overrides */
-	@media (prefers-color-scheme: light) {
-		.landing-page {
-			--shimmer-gradient: linear-gradient(90deg, #000000, #3f4681, #222222, #005757);
-			--subtext-color: rgba(0, 0, 0, 0.7);
-			--shadow-color: rgba(255, 255, 255, 0.6);
-		}
-	}
+        	.logo-row p {
+        		font-size: 20px;
+        		font-weight: 650;
+        		margin: 0;
+        	}
 
-	.shimmer-text {
-		font-size: 4.5rem;
-		font-weight: 600;
-		position: relative;
-		text-align: center;
+        	/* Button row */
+        	.button-row {
+        		display: flex;
+        		gap: 8px;
+        		flex-wrap: wrap;
+        		justify-content: center;
+        		margin-top: 16px;
+        	}
 
-		/* Gradient text */
-		background: var(--shimmer-gradient);
-		background-size: 300% 300%;
-		background-clip: text;
-		-webkit-background-clip: text;
-		-webkit-text-fill-color: transparent;
-		animation: shimmer 8s linear infinite;
-		z-index: 2;
-	}
+.hero-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+}
 
-	/* Shadow pseudo-element behind the text */
-	.shimmer-text::before {
-		content: attr(data-text);
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		color: var(--shadow-color);
-		z-index: 1;
-		filter: blur(10px); /* optional soft shadow */
-		transform: translate(var(--shadow-x, 0px), var(--shadow-y, 0px));
-		pointer-events: none;
-	}
+.hero-content h2,
+.hero-content p {
+    margin: 0;
+}
 
-	/* Shimmer animation */
-	@keyframes shimmer {
-		0% {
-			background-position: 0% 50%;
-		}
-		50% {
-			background-position: 100% 50%;
-		}
-		100% {
-			background-position: 0% 50%;
-		}
-	}
+.hero-content h2 {
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+}
 
-	/* Subtext */
-	.sub-text {
-		font-size: 1.5rem;
-		color: var(--subtext-color);
-		margin-top: 16px;
-		z-index: 2;
-	}
+.hero-content p {
+    font-size: clamp(0.875rem, 1.2vw, 1rem);
+}
 
-	/* Glowing orb behind text */
-	.glow {
-		position: absolute;
-		width: 400px;
-		height: 400px;
-		border-radius: 50%;
-		pointer-events: none;
-		background: radial-gradient(
-			circle at var(--mouse-x) var(--mouse-y),
-			rgba(15, 167, 255, 0.4) 0%,
-			transparent 80%
-		);
-		filter: blur(120px);
-		transform: translate(-50%, -50%);
-		top: var(--mouse-y);
-		left: var(--mouse-x);
-		z-index: 1;
-		animation: orbPulse 16s ease-in-out infinite;
-	}
+.hero-section {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: clamp(24px, 3vw, 48px);
+    width: 100%;
+}
 
-	@keyframes orbPulse {
-		0%,
-		100% {
-			transform: translate(-50%, -50%) scale(1);
-			opacity: 0.6;
-		}
-		50% {
-			transform: translate(-50%, -50%) scale(2.5);
-			opacity: 0.9;
-		}
-	}
-</style>
+.hero-image-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    height: min(75svh, 850px);
+    overflow: visible;
+}
+
+.hero-image {
+    display: block;
+    width: min(150%, 1100px);
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+    object-position: left center;
+    margin-left: 0;
+    transform: translateX(4%);
+}
+
+        .logo-row {
+        	display: flex;
+        	align-items: center;
+        	gap: 8px;
+        }
+
+        .hero-divider {
+        	width: 100%;
+        	border: none;
+        	border-top: 1px solid var(--fds-divider-stroke-default);
+        	margin: 8px 0;
+        }
+
+        .button-row {
+        	display: flex;
+        	align-items: center;
+        	gap: 8px;
+        	flex-wrap: wrap;
+        }
+
+        .view-all {
+        	margin-top: 4px;
+        	margin-bottom: 4px;
+        }
+
+/* Tablet and smaller screens */
+@media (max-width: 900px) {
+    .hero-wrapper {
+        min-height: 100svh;
+    }
+
+    .landing-page {
+        min-height: inherit;
+        padding: 110px 24px 48px;
+    }
+
+    .hero-content {
+        align-items: center;
+        text-align: center;
+        max-width: 650px;
+        margin: 0 auto;
+    }
+
+    .hero-section {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+    }
+
+    .hero-image-container {
+        height: min(42svh, 420px);
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .hero-image {
+        width: 100%;
+        max-width: 700px;
+        height: 100%;
+        object-position: center;
+        transform: none;
+    }
+}
+
+/* Phones */
+@media (max-width: 520px) {
+    .landing-page {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .hero-section {
+        gap: 28px;
+    }
+
+    .hero-image-container {
+        height: clamp(180px, 32svh, 300px);
+    }
+
+    .logo-row img {
+        width: 40px;
+    }
+
+    .logo-row p {
+        font-size: 18px;
+    }
+}
+
+        @media (prefers-color-scheme: light) {
+            :global(.download-button) {
+                background-color: #60419d !important;
+            }
+
+            :global(.download-button:hover) {
+                background-color: #6545a6 !important;
+            }
+
+            :global(.download-button:active) {
+                background-color: #5b3e95 !important;
+            }
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :global(.download-button) {
+                background-color: #ad9ae5 !important;
+            }
+
+            :global(.download-button:hover) {
+                background-color: #b4a2f1 !important;
+            }
+
+            :global(.download-button:active) {
+                background-color: #a190d6 !important;
+            }
+        }
+    </style>

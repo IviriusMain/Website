@@ -111,7 +111,6 @@
   padding: 0 32px;  /* same horizontal padding for consistency */
   box-sizing: border-box;
   font-size: 16px;
-  text-align: justify; /* make text justified */
   text-justify: inter-word; /* optional: better spacing for some browsers */
   }
 
