@@ -128,20 +128,22 @@
             </div>
 
             <div class="menu">
-                <img src="/favicon.png" style="width: 40px; align-self: center; margin-left: 0px; margin-right: 0px;" alt="" />
-                <p style="align-self: center; font-size: 20px; margin: 0; font-weight: 600;">
-                    Ivirius Community
-                </p>
+                <a class="brand" href={homeItem.href}>
+                    <img src="/favicon.png" style="width: 40px; align-self: center; margin-left: 0px; margin-right: 0px;" alt="" />
+                    <p style="align-self: center; font-size: 20px; margin: 0; font-weight: 600;">
+                        Ivirius Community
+                    </p>
+                </a>
                 <div class="items">
                     <div style="width: 1px; height: 30px; margin-left: 15px; align-self: center; background-color: var(--fds-divider-stroke-default);"></div>
                     <Fluent.MenuBar style="color: var(--fds-text-primary);  align-self: center; align-items: center;">
-                        <Fluent.MenuBarItem onclick={() => go(homeItem.href)}>{homeItem.title}</Fluent.MenuBarItem>
+                        <Fluent.MenuBarItem onclick={() => go(homeItem.href)}><svg class="bar-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons[homeItem.icon]} /></svg>{homeItem.title}</Fluent.MenuBarItem>
                         {#each navGroups as group}
                             <Fluent.MenuBarItem>
-                                {group.title}
+                                <svg class="bar-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons[group.icon]} /></svg>{group.title}
                                 <svelte:fragment slot="flyout">
                                     {#each group.items as item}
-                                        <Fluent.MenuFlyoutItem onclick={() => go(item.href)}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons[item.icon]} /></svg>{item.title}</Fluent.MenuFlyoutItem>
+                                        <Fluent.MenuFlyoutItem onclick={() => go(item.href)}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{#if item.image}<image href={item.image} width="16" height="16" />{:else}<path d={icons[item.icon]} />{/if}</svg>{item.title}</Fluent.MenuFlyoutItem>
                                     {/each}
                                 </svelte:fragment>
                             </Fluent.MenuBarItem>
@@ -206,7 +208,7 @@
                                 </div>
                             {/if}
                         {:else}
-                            <Fluent.ListItem href={item.href} selected={inSection(item.href)}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons[item.icon]} /></svg>{item.title}</Fluent.ListItem>
+                            <Fluent.ListItem href={item.href} selected={inSection(item.href)}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{#if item.image}<image href={item.image} width="16" height="16" />{:else}<path d={icons[item.icon]} />{/if}</svg>{item.title}</Fluent.ListItem>
                         {/if}
                     {/each}
                 {/each}
@@ -520,6 +522,27 @@
 	.menu-parent:focus-visible {
 		outline: none;
 		box-shadow: var(--fds-focus-stroke);
+	}
+
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		color: inherit;
+		text-decoration: none;
+		border-radius: var(--fds-control-corner-radius);
+	}
+	.brand:focus-visible {
+		outline: 2px solid var(--fds-focus-stroke-outer);
+		outline-offset: 2px;
+	}
+
+	.bar-icon {
+		flex: none;
+		inline-size: 16px;
+		block-size: 16px;
+		margin-inline-end: 8px;
+		vertical-align: -2px;
 	}
 
 	.menu-icon {

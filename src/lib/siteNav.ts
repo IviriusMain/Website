@@ -4,13 +4,21 @@ export interface NavItem {
   title: string;
   href: string;
   icon: keyof typeof icons;
+  image?: string;
+}
+
+export interface NavGroup {
+  title: string;
+  icon: keyof typeof icons;
+  items: NavItem[];
 }
 
 export const homeItem: NavItem = { title: 'Home', href: '/', icon: 'home' };
 
-export const navGroups: { title: string; items: NavItem[] }[] = [
+export const navGroups: NavGroup[] = [
   {
     title: 'Apps and Tools',
+    icon: 'apps',
     items: [
       {
         title: 'Ivirius Text Editor',
@@ -22,11 +30,12 @@ export const navGroups: { title: string; items: NavItem[] }[] = [
         href: 'https://apps.microsoft.com/detail/9n4t9h9182j5?hl=en-US&gl=US',
         icon: 'textEditorPlus'
       },
-      { title: 'Rebound', href: '/rebound', icon: 'rebound' }
+      { title: 'Rebound', href: '/rebound', icon: 'rebound', image: '/rebound/Rebound.svg' }
     ]
   },
   {
     title: 'Community',
+    icon: 'community',
     items: [
       { title: 'Docs', href: '/docs', icon: 'docs' },
       { title: 'News', href: '/news', icon: 'news' },
