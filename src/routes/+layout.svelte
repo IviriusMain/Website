@@ -1,23 +1,76 @@
 <script>
     import './styles.css';
-    	import * as Fluent from 'fluent-svelte';
-    	import 'fluent-svelte/theme.css';
-    	import { goto, afterNavigate } from '$app/navigation';
-    	import { page } from '$app/state';
-
-    let menuOpen = false;
+    import * as Fluent from 'fluent-svelte';
+    import 'fluent-svelte/theme.css';
+    import { slide } from 'svelte/transition';
+    import { goto, afterNavigate } from '$app/navigation';
+    import { page } from '$app/state';
+    import { menuOpen, docsExpanded } from '$lib/menu';
+    import DocsNavTree from '$lib/DocsNavTree.svelte';
 
     const inSection = (prefix) => {
         const path = page.url.pathname;
         return path === prefix || path.startsWith(prefix + '/');
     };
 
-    afterNavigate(() => {
-        menuOpen = false;
-    });
+    const closeMenu = () => menuOpen.set(false);
+
+    function openMenu() {
+        docsExpanded.set(inSection('/docs'));
+        menuOpen.set(true);
+    }
+
+    afterNavigate(closeMenu);
+
+    let dragX = 0;
+    let dragging = false;
+    let tracking = false;
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+    let pointerId = 0;
+
+    function onPointerDown(e) {
+        if (e.pointerType === 'mouse') return;
+        tracking = true;
+        pointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        startTime = performance.now();
+    }
+
+    function onPointerMove(e) {
+        if (!tracking || e.pointerId !== pointerId) return;
+
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (!dragging) {
+            if (dx < -8 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                dragging = true;
+                e.currentTarget.setPointerCapture(pointerId);
+            } else if (Math.abs(dy) > 8) {
+                tracking = false;
+            }
+        }
+
+        if (dragging) dragX = Math.min(0, dx);
+    }
+
+    function onPointerUp() {
+        if (!tracking) return;
+        tracking = false;
+        if (!dragging) return;
+
+        dragging = false;
+        const velocity = dragX / (performance.now() - startTime);
+        const shouldClose = dragX < -80 || velocity < -0.5;
+        dragX = 0;
+        if (shouldClose) closeMenu();
+    }
 </script>
 
-<svelte:window on:keydown={(e) => e.key === 'Escape' && (menuOpen = false)} />
+<svelte:window on:keydown={(e) => e.key === 'Escape' && closeMenu()} />
 
 <div class="app">
     <main>
@@ -62,19 +115,19 @@
             <div class="navbar-bkg"></div>
             <!-- Mobile menu button first -->
             <div class="menu_button">
-                <button type="button" class="menu-toggle" aria-label="Open menu" aria-expanded={menuOpen} onclick={() => (menuOpen = true)}>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <Fluent.IconButton aria-label="Open menu" aria-expanded={$menuOpen} onclick={openMenu}>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                         <path d="M0.625 3.75a.625.625 0 0 1 0-1.25h18.75a.625.625 0 0 1 0 1.25ZM0.625 10a.625.625 0 0 1 0-1.25h18.75a.625.625 0 0 1 0 1.25ZM0.625 16.25a.625.625 0 0 1 0-1.25h18.75a.625.625 0 0 1 0 1.25Z" />
                     </svg>
-                </button>
+                </Fluent.IconButton>
             </div>
 
             <div class="menu">
                 <img src="https://ivirius.com/favicon.png" style="width: 40px; align-self: center; margin-left: 0px; margin-right: 0px;" alt="" />
-                <p style="align-self: center; font-size: 20px; margin-bottom: 4px; font-weight: 600;">
+                <p style="align-self: center; font-size: 20px; margin: 0; font-weight: 600;">
                     Ivirius Community
                 </p>
-                <div class="items" style="display: flex; flex-direction: row; gap: 8px;">
+                <div class="items">
                     <div style="width: 1px; height: 30px; margin-left: 15px; align-self: center; background-color: var(--fds-divider-stroke-default);"></div>
                     <Fluent.MenuBar style="color: var(--fds-text-primary);  align-self: center; align-items: center;">
                         <Fluent.MenuBarItem onclick={()=> goto('/')}>Home</Fluent.MenuBarItem>
@@ -102,33 +155,65 @@
                 </div>
             </div>
             <div class="contact_button">
-                <Fluent.Button onclick={()=> goto('/contact')} style="color: var(--fds-text-primary); height: 32px; align-self: center; margin-top: 3px; align-items: center;" variant="hyperlink" > Contact
+                <Fluent.Button onclick={()=> goto('/contact')} style="color: var(--fds-text-primary); height: 32px; align-self: center; align-items: center;" variant="hyperlink" > Contact
                 </Fluent.Button>
             </div>
         </div>
 
-        {#if menuOpen}
+        {#if $menuOpen}
             <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-            <div class="menu-scrim" onclick={() => (menuOpen = false)}></div>
+            <div class="menu-scrim" onclick={closeMenu}></div>
         {/if}
-        <div class="menu-pane" class:open={menuOpen} aria-hidden={!menuOpen} inert={!menuOpen}>
+        <div
+            class="menu-pane"
+            class:open={$menuOpen}
+            class:dragging
+            style:transform={dragging ? `translateX(${dragX}px)` : null}
+            aria-hidden={!$menuOpen}
+            inert={!$menuOpen}
+            onpointerdown={onPointerDown}
+            onpointermove={onPointerMove}
+            onpointerup={onPointerUp}
+            onpointercancel={onPointerUp}
+        >
             <div class="menu-pane-header">
                 <img src="https://ivirius.com/favicon.png" alt="" />
                 <span>Ivirius Community</span>
-                <button type="button" class="menu-toggle" aria-label="Close menu" onclick={() => (menuOpen = false)}>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="12" height="12" fill="currentColor" aria-hidden="true">
+                <Fluent.IconButton aria-label="Close menu" onclick={closeMenu}>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                         <path d="M3.4 2.3 10 8.9l6.6-6.6 1.1 1.1L11.1 10l6.6 6.6-1.1 1.1L10 11.1l-6.6 6.6-1.1-1.1L8.9 10 2.3 3.4Z" />
                     </svg>
-                </button>
+                </Fluent.IconButton>
             </div>
             <div class="menu-pane-body">
                 <Fluent.ListItem href="/" selected={page.url.pathname === '/'}>Home</Fluent.ListItem>
+
+                <div class="menu-sep"></div>
                 <div class="menu-pane-label">Apps and Tools</div>
                 <Fluent.ListItem href="https://apps.microsoft.com/detail/9mv281zzf51p?hl=en-US&gl=US">Ivirius Text Editor</Fluent.ListItem>
                 <Fluent.ListItem href="https://apps.microsoft.com/detail/9n4t9h9182j5?hl=en-US&gl=US">Ivirius Text Editor Plus</Fluent.ListItem>
                 <Fluent.ListItem href="/rebound" selected={inSection('/rebound')}>Rebound</Fluent.ListItem>
+
+                <div class="menu-sep"></div>
                 <div class="menu-pane-label">Community</div>
-                <Fluent.ListItem href="/docs" selected={inSection('/docs')}>Docs</Fluent.ListItem>
+                <button
+                    type="button"
+                    class="menu-parent"
+                    class:selected={inSection('/docs') && !$docsExpanded}
+                    aria-expanded={$docsExpanded}
+                    onclick={() => docsExpanded.update((v) => !v)}
+                >
+                    <span>Docs</span>
+                    <svg class="menu-chevron" class:open={$docsExpanded} width="12" height="12" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path d="M2.5 6.875a.625.625 0 0 1 1.06-.44L10 12.86l6.44-6.43a.625.625 0 0 1 .88.88l-6.88 6.88a.625.625 0 0 1-.88 0L2.69 7.31a.625.625 0 0 1-.19-.435Z" />
+                    </svg>
+                </button>
+                {#if $docsExpanded}
+                    <div class="menu-children" transition:slide={{ duration: 200 }}>
+                        <Fluent.ListItem href="/docs" selected={page.url.pathname.replace(/\/$/, '') === '/docs'}>Overview</Fluent.ListItem>
+                        <DocsNavTree currentPath={page.url.pathname.replace(/\/$/, '') || '/'} />
+                    </div>
+                {/if}
                 <Fluent.ListItem href="/news" selected={inSection('/news')}>News</Fluent.ListItem>
                 <Fluent.ListItem href="/discord">Discord Server</Fluent.ListItem>
                 <Fluent.ListItem href="/fluxer">Fluxer Server</Fluent.ListItem>
@@ -248,6 +333,12 @@
     		flex-wrap: wrap; /* Allows items to wrap */
     		width: 100%; /* Allow it to stretch within the limit */
     	}
+    	.items {
+    		display: flex;
+    		flex-direction: row;
+    		gap: 8px;
+    	}
+
     	.menu_button {
     		display: none; /* hidden by default */
     		margin-right: 10px; /* optional spacing between button and logo */
@@ -271,16 +362,11 @@
     			margin-top: 0;
     			margin-bottom: 0;
     		}
-    		.menu img,
-    		.menu p {
-    			transform: translateY(4px);
-    		}
-
     		.items {
-    			visibility: collapse;
+    			display: none;
     		}
     		.contact_button {
-    			visibility: collapse;
+    			display: none;
     		}
 
     		.menu_button {
@@ -298,35 +384,15 @@
     --fds-accent-dark-3: 170, 45%, 26% !important;
         }
 
-	.menu-toggle {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 40px;
-		height: 40px;
-		padding: 0;
-		border: none;
-		border-radius: var(--fds-control-corner-radius);
-		background: transparent;
-		color: var(--fds-text-primary);
-		cursor: pointer;
-		transition: background 83ms linear;
-	}
-	@media (hover: hover) {
-		.menu-toggle:hover {
-			background: var(--fds-subtle-fill-secondary);
-		}
-	}
-	.menu-toggle:active {
-		background: var(--fds-subtle-fill-tertiary);
-	}
-	.menu-toggle:focus-visible {
-		outline: 2px solid var(--fds-focus-stroke-outer);
-	}
-
 	.menu-scrim,
 	.menu-pane {
 		display: none;
+	}
+
+	@media (hover: none) {
+		:global(.icon-button:hover:not(:active)) {
+			background-color: var(--fds-subtle-fill-transparent);
+		}
 	}
 
 	@media (max-width: 700px) {
@@ -347,6 +413,7 @@
 			left: 0;
 			z-index: 41;
 			width: min(320px, 86vw);
+			touch-action: pan-y;
 			background: var(--fds-solid-background-secondary);
 			border-right: 1px solid var(--fds-surface-stroke-flyout);
 			border-radius: 0 var(--fds-overlay-corner-radius) var(--fds-overlay-corner-radius) 0;
@@ -361,19 +428,24 @@
 			visibility: visible;
 			transition: transform 250ms cubic-bezier(0.1, 0.9, 0.2, 1);
 		}
+
+		.menu-pane.dragging {
+			transition: none;
+		}
 	}
 
 	.menu-pane-header {
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		padding: 12px 12px 8px 20px;
-		font-size: 18px;
+		min-height: 56px;
+		padding: 8px 8px 8px 25px;
+		font-size: 16px;
 		font-weight: 600;
 	}
 	.menu-pane-header img {
-		width: 32px;
-		height: 32px;
+		width: 24px;
+		height: 24px;
 	}
 	.menu-pane-header span {
 		flex: 1;
@@ -382,25 +454,97 @@
 	.menu-pane-body {
 		flex: 1;
 		overflow-y: auto;
-		padding: 0 8px 16px;
+		padding: 0 8px 8px;
 		overscroll-behavior: contain;
+		touch-action: pan-y;
+	}
+
+	.menu-sep {
+		height: 1px;
+		margin: 8px 5px;
+		background: var(--fds-divider-stroke-default);
 	}
 
 	.menu-pane-label {
-		margin: 20px 17px 4px;
+		margin: 0 17px;
+		padding: 4px 0 2px;
 		font-size: 12px;
+		line-height: 16px;
 		font-weight: 600;
 		color: var(--fds-text-secondary);
 	}
 
 	.menu-pane-footer {
-		padding: 8px 8px calc(12px + env(safe-area-inset-bottom));
+		padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
 		border-top: 1px solid var(--fds-divider-stroke-default);
+	}
+
+	.menu-parent {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		inline-size: calc(100% - 10px);
+		block-size: 34px;
+		margin: 3px 5px;
+		padding: 0 12px;
+		border: none;
+		border-radius: var(--fds-control-corner-radius);
+		background: transparent;
+		color: var(--fds-text-primary);
+		font: inherit;
+		text-align: start;
+		cursor: pointer;
+	}
+	.menu-parent::before {
+		content: '';
+		position: absolute;
+		inset-inline-start: 0;
+		inline-size: 3px;
+		block-size: 16px;
+		border-radius: 3px;
+		background: var(--fds-accent-default);
+		opacity: 0;
+		transform: scaleY(0);
+		transition: transform 167ms cubic-bezier(0, 0, 0, 1);
+	}
+	.menu-parent.selected {
+		background: var(--fds-subtle-fill-secondary);
+	}
+	.menu-parent.selected::before {
+		opacity: 1;
+		transform: scaleY(1);
+	}
+	@media (hover: hover) {
+		.menu-parent:hover {
+			background: var(--fds-subtle-fill-secondary);
+		}
+	}
+	.menu-parent:active {
+		background: var(--fds-subtle-fill-tertiary);
+		color: var(--fds-text-secondary);
+	}
+	.menu-parent:focus-visible {
+		outline: none;
+		box-shadow: var(--fds-focus-stroke);
+	}
+
+	.menu-chevron {
+		color: var(--fds-text-secondary);
+		transition: transform 250ms cubic-bezier(0.1, 0.9, 0.2, 1);
+	}
+	.menu-chevron.open {
+		transform: rotate(180deg);
+	}
+
+	.menu-children {
+		margin-inline-start: 16px;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.menu-pane,
-		.menu-pane.open {
+		.menu-pane.open,
+		.menu-chevron {
 			transition: none;
 		}
 	}
