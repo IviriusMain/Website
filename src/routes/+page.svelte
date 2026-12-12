@@ -48,7 +48,10 @@
             <div class="hero-section">
                 <div class="hero-content">
                     <div class="logo-row">
-                        <img src="/rebound/ReboundHub.png" alt="Rebound logo" />
+                        <picture>
+                            <source srcset="/rebound/Rebound.svg" media="(prefers-color-scheme: light)" />
+                            <img src="/rebound/Rebound_Light.svg" alt="Rebound logo" />
+                        </picture>
                         <p>Rebound</p>
                     </div>
 
@@ -330,13 +333,17 @@
         		margin-bottom: -16px;
         	}
 
+        	.logo-row picture {
+        		display: flex;
+        	}
+
         	.logo-row img {
-        		width: 40px;
+        		width: 28px;
         		height: auto;
         	}
 
-        	.logo-row p {
-        		font-size: 24px;
+        	.hero-content .logo-row p {
+        		font-size: 44px;
         		font-weight: 650;
         		margin: 0;
         	}
@@ -485,11 +492,11 @@
     }
 
     .logo-row img {
-        width: 32px;
+        width: 24px;
     }
 
-    .logo-row p {
-        font-size: 21px;
+    .hero-content .logo-row p {
+        font-size: 34px;
     }
 }
 
