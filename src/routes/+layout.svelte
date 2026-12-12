@@ -124,7 +124,7 @@
             </div>
 
             <div class="menu">
-                <img src="https://ivirius.com/favicon.png" style="width: 40px; align-self: center; margin-left: 0px; margin-right: 0px;" alt="" />
+                <img src="/favicon.png" style="width: 40px; align-self: center; margin-left: 0px; margin-right: 0px;" alt="" />
                 <p style="align-self: center; font-size: 20px; margin: 0; font-weight: 600;">
                     Ivirius Community
                 </p>
@@ -178,7 +178,7 @@
             onpointercancel={onPointerUp}
         >
             <div class="menu-pane-header">
-                <img src="https://ivirius.com/favicon.png" alt="" />
+                <img src="/favicon.png" alt="" />
                 <span>Ivirius Community</span>
                 <Fluent.IconButton aria-label="Close menu" onclick={closeMenu}>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
