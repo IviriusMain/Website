@@ -331,12 +331,12 @@
         	}
 
         	.logo-row img {
-        		width: 50px;
+        		width: 40px;
         		height: auto;
         	}
 
         	.logo-row p {
-        		font-size: 20px;
+        		font-size: 24px;
         		font-weight: 650;
         		margin: 0;
         	}
@@ -485,11 +485,11 @@
     }
 
     .logo-row img {
-        width: 40px;
+        width: 32px;
     }
 
     .logo-row p {
-        font-size: 18px;
+        font-size: 21px;
     }
 }
 
