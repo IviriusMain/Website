@@ -70,7 +70,7 @@
 
                 <div class="hero-image-container">
                     <img class="hero-image"
-    loading="eager" src="/rebound/ReboundHubScreenshot.png" alt="Rebound" />
+    loading="eager" src="/rebound/ReboundHubScreenshot.webp" alt="Rebound" />
                 </div>
             </div>
     </main>
