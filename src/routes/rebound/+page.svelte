@@ -183,8 +183,10 @@ function stopDrag(event: PointerEvent) {
 
             this.resizeObserver.observe(root);
 
+            root.addEventListener("pointerdown", this.onPointerMove);
             root.addEventListener("pointermove", this.onPointerMove);
             root.addEventListener("pointerleave", this.onPointerLeave);
+            root.addEventListener("pointercancel", this.onPointerLeave);
 
             this.resize();
             this.start();
@@ -330,7 +332,10 @@ function stopDrag(event: PointerEvent) {
             this.start();
         };
 
-        private onPointerLeave = (): void => {
+        private onPointerLeave = (event: PointerEvent): void => {
+            if (event.pointerType === "touch" && event.type !== "pointercancel")
+                return;
+
             this.hasPointer = false;
 
             this.glowOpacity = 0;
@@ -617,8 +622,10 @@ function stopDrag(event: PointerEvent) {
 
             this.resizeObserver.disconnect();
 
+            this.root.removeEventListener("pointerdown", this.onPointerMove);
             this.root.removeEventListener("pointermove", this.onPointerMove);
             this.root.removeEventListener("pointerleave", this.onPointerLeave);
+            this.root.removeEventListener("pointercancel", this.onPointerLeave);
 
             this.ctx.clearRect(0, 0, this.width, this.height);
         }
@@ -1273,6 +1280,7 @@ function stopDrag(event: PointerEvent) {
         margin: 32px 0 0;
     }
     .light-scene-header {
+        touch-action: pan-y;
         --scene-accent-color: var(--system-accent-color, #b18ffa);
 
         position: relative;
