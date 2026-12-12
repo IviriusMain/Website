@@ -7,6 +7,7 @@
     import { page } from '$app/state';
     import { menuOpen, docsExpanded } from '$lib/menu';
     import DocsNavTree from '$lib/DocsNavTree.svelte';
+    import { icons } from '$lib/icons';
 
     const inSection = (prefix) => {
         const path = page.url.pathname;
@@ -186,13 +187,13 @@
                 </Fluent.IconButton>
             </div>
             <div class="menu-pane-body">
-                <Fluent.ListItem href="/" selected={page.url.pathname === '/'}>Home</Fluent.ListItem>
+                <Fluent.ListItem href="/" selected={page.url.pathname === '/'}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.home} /></svg>Home</Fluent.ListItem>
 
                 <div class="menu-sep"></div>
                 <div class="menu-pane-label">Apps and Tools</div>
-                <Fluent.ListItem href="https://apps.microsoft.com/detail/9mv281zzf51p?hl=en-US&gl=US">Ivirius Text Editor</Fluent.ListItem>
-                <Fluent.ListItem href="https://apps.microsoft.com/detail/9n4t9h9182j5?hl=en-US&gl=US">Ivirius Text Editor Plus</Fluent.ListItem>
-                <Fluent.ListItem href="/rebound" selected={inSection('/rebound')}>Rebound</Fluent.ListItem>
+                <Fluent.ListItem href="https://apps.microsoft.com/detail/9mv281zzf51p?hl=en-US&gl=US"><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.textEditor} /></svg>Ivirius Text Editor</Fluent.ListItem>
+                <Fluent.ListItem href="https://apps.microsoft.com/detail/9n4t9h9182j5?hl=en-US&gl=US"><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.textEditorPlus} /></svg>Ivirius Text Editor Plus</Fluent.ListItem>
+                <Fluent.ListItem href="/rebound" selected={inSection('/rebound')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.rebound} /></svg>Rebound</Fluent.ListItem>
 
                 <div class="menu-sep"></div>
                 <div class="menu-pane-label">Community</div>
@@ -203,6 +204,7 @@
                     aria-expanded={$docsExpanded}
                     onclick={() => docsExpanded.update((v) => !v)}
                 >
+                    <svg class="menu-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.docs} /></svg>
                     <span>Docs</span>
                     <svg class="menu-chevron" class:open={$docsExpanded} width="12" height="12" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                         <path d="M2.5 6.875a.625.625 0 0 1 1.06-.44L10 12.86l6.44-6.43a.625.625 0 0 1 .88.88l-6.88 6.88a.625.625 0 0 1-.88 0L2.69 7.31a.625.625 0 0 1-.19-.435Z" />
@@ -214,12 +216,12 @@
                         <DocsNavTree currentPath={page.url.pathname.replace(/\/$/, '') || '/'} />
                     </div>
                 {/if}
-                <Fluent.ListItem href="/news" selected={inSection('/news')}>News</Fluent.ListItem>
-                <Fluent.ListItem href="/discord">Discord Server</Fluent.ListItem>
-                <Fluent.ListItem href="/fluxer">Fluxer Server</Fluent.ListItem>
+                <Fluent.ListItem href="/news" selected={inSection('/news')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.news} /></svg>News</Fluent.ListItem>
+                <Fluent.ListItem href="/discord"><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.discord} /></svg>Discord Server</Fluent.ListItem>
+                <Fluent.ListItem href="/fluxer"><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.fluxer} /></svg>Fluxer Server</Fluent.ListItem>
             </div>
             <div class="menu-pane-footer">
-                <Fluent.ListItem href="/contact" selected={inSection('/contact')}>Contact</Fluent.ListItem>
+                <Fluent.ListItem href="/contact" selected={inSection('/contact')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.contact} /></svg>Contact</Fluent.ListItem>
             </div>
         </div>
     </main>
@@ -529,6 +531,17 @@
 		box-shadow: var(--fds-focus-stroke);
 	}
 
+	.menu-icon {
+		flex: none;
+		inline-size: 16px;
+		block-size: 16px;
+		margin-inline-end: 16px;
+	}
+
+	.menu-parent span {
+		flex: 1;
+	}
+
 	.menu-chevron {
 		color: var(--fds-text-secondary);
 		transition: transform 250ms cubic-bezier(0.1, 0.9, 0.2, 1);
@@ -538,7 +551,7 @@
 	}
 
 	.menu-children {
-		margin-inline-start: 16px;
+		margin-inline-start: 32px;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
