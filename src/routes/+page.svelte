@@ -201,7 +201,7 @@
         		gap: 16px;
         		justify-content: center;
         		align-items: center;
-        		padding: 20px;
+        		padding: 20px 20px 72px;
         	}
 
         	/* Individual Card Styles */
