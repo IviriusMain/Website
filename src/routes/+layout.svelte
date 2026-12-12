@@ -136,20 +136,20 @@
                             Apps and Tools
                             <svelte:fragment slot="flyout">
                                 <Fluent.MenuFlyoutItem onclick={()=>
-                                    (window.location.href = 'https://apps.microsoft.com/detail/9mv281zzf51p?hl=en-US&gl=US')} >Ivirius Text Editor</Fluent.MenuFlyoutItem>
+                                    (window.location.href = 'https://apps.microsoft.com/detail/9mv281zzf51p?hl=en-US&gl=US')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.textEditor} /></svg>Ivirius Text Editor</Fluent.MenuFlyoutItem>
                                 <Fluent.MenuFlyoutItem onclick={()=>
-                                    (window.location.href = 'https://apps.microsoft.com/detail/9n4t9h9182j5?hl=en-US&gl=US')} >Ivirius Text Editor Plus</Fluent.MenuFlyoutItem>
-                                <Fluent.MenuFlyoutItem onclick={()=> goto('/rebound')} >Rebound
+                                    (window.location.href = 'https://apps.microsoft.com/detail/9n4t9h9182j5?hl=en-US&gl=US')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.textEditorPlus} /></svg>Ivirius Text Editor Plus</Fluent.MenuFlyoutItem>
+                                <Fluent.MenuFlyoutItem onclick={()=> goto('/rebound')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.rebound} /></svg>Rebound
                                 </Fluent.MenuFlyoutItem>
                             </svelte:fragment>
                         </Fluent.MenuBarItem>
                         <Fluent.MenuBarItem>
                             Community
                             <svelte:fragment slot="flyout">
-                                <Fluent.MenuFlyoutItem onclick={()=> goto('/docs')}>Docs</Fluent.MenuFlyoutItem>
-                                <Fluent.MenuFlyoutItem onclick={()=> goto('/news')}>News</Fluent.MenuFlyoutItem>
-                                <Fluent.MenuFlyoutItem onclick={()=> goto('/discord')} >Discord Server</Fluent.MenuFlyoutItem>
-                                <Fluent.MenuFlyoutItem onclick={()=> goto('/fluxer')} >Fluxer Server</Fluent.MenuFlyoutItem>
+                                <Fluent.MenuFlyoutItem onclick={()=> goto('/docs')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.docs} /></svg>Docs</Fluent.MenuFlyoutItem>
+                                <Fluent.MenuFlyoutItem onclick={()=> goto('/news')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.news} /></svg>News</Fluent.MenuFlyoutItem>
+                                <Fluent.MenuFlyoutItem onclick={()=> goto('/discord')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.discord} /></svg>Discord Server</Fluent.MenuFlyoutItem>
+                                <Fluent.MenuFlyoutItem onclick={()=> goto('/fluxer')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.fluxer} /></svg>Fluxer Server</Fluent.MenuFlyoutItem>
                             </svelte:fragment>
                         </Fluent.MenuBarItem>
                     </Fluent.MenuBar>
