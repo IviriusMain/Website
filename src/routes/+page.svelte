@@ -438,6 +438,10 @@
         padding: 110px 24px 48px;
     }
 
+    .landing-content {
+        padding-left: 0;
+    }
+
     .hero-content {
         align-items: center;
         text-align: center;
