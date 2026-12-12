@@ -48,8 +48,8 @@
             <div class="hero-section">
                 <div class="hero-content">
                     <div class="logo-row">
-                        <img src="./favicon.png" alt="Ivirius Logo" />
-                        <p>Ivirius Community</p>
+                        <img src="/rebound/ReboundHub.png" alt="Rebound logo" />
+                        <p>Rebound</p>
                     </div>
 
                     <h2 style="font-size: 24px; margin-top: 16px;">Rebound v0.0.11 - A Brand New Start</h2>
