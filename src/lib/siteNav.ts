@@ -23,12 +23,14 @@ export const navGroups: NavGroup[] = [
       {
         title: 'Ivirius Text Editor',
         href: 'https://apps.microsoft.com/detail/9mv281zzf51p?hl=en-US&gl=US',
-        icon: 'textEditor'
+        icon: 'textEditor',
+        image: '/apps/ivr-editor.png'
       },
       {
         title: 'Ivirius Text Editor Plus',
         href: 'https://apps.microsoft.com/detail/9n4t9h9182j5?hl=en-US&gl=US',
-        icon: 'textEditorPlus'
+        icon: 'textEditorPlus',
+        image: '/apps/ivr-plus.png'
       },
       { title: 'Rebound', href: '/rebound', icon: 'rebound', image: '/rebound/Rebound.svg' }
     ]
