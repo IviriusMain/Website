@@ -751,7 +751,7 @@ function stopDrag(event: PointerEvent) {
     <!-- Add more cards as needed -->
 </div>
 
-<h1 style="display: flex; justify-content: center; font-size: 40px; margin-top: 30px;">
+<h1 style="text-align: center; padding: 0 24px; font-size: 40px; margin-top: 30px;">
     Built by the community
 </h1>
 <p style="display: flex; justify-content: center; text-align: center; font-size: 16px; margin: 0 25px 30px 25px;">
@@ -773,7 +773,7 @@ function stopDrag(event: PointerEvent) {
     </div>
 </div>
 
-<h1 style="display: flex; justify-content: center; font-size: 40px; margin-top: 30px;">
+<h1 style="text-align: center; padding: 0 24px; font-size: 40px; margin-top: 30px;">
     Wallpapers
 </h1>
 <p style="display: flex; justify-content: center; text-align: center; font-size: 16px; margin: 0 25px 30px 25px;">
@@ -1180,7 +1180,7 @@ function stopDrag(event: PointerEvent) {
         display: flex;
         flex-direction: row;
         align-items: center;
-        width: 200px;
+        width: min(200px, 100%);
         text-align: left;
         border: 1px solid var(--fds-card-stroke-default);
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
@@ -1208,6 +1208,26 @@ function stopDrag(event: PointerEvent) {
         opacity: 0.8;
     }
 
+    @media (max-width: 700px) {
+        .cards-container .card {
+            height: auto !important;
+        }
+
+        .cards-container .card-title {
+            margin-bottom: 32px;
+        }
+    }
+
+    @media (max-width: 520px) {
+        #contributors-panel {
+            width: 100%;
+        }
+
+        .contributor {
+            width: 100%;
+        }
+    }
+
     	.rebound-intro {
         max-width: 1000px;
         padding-inline: 24px;
@@ -1223,6 +1243,7 @@ function stopDrag(event: PointerEvent) {
 
     .rebound-intro p {
         font-size: 16px;
+        line-height: 1.5;
         margin: 32px 0 0;
     }
     .light-scene-header {

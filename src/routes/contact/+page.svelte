@@ -284,7 +284,7 @@
 	/*Left aligned centered section*/
 	.margin-section {
 		margin: 0 auto;
-		padding: 0px;
+		padding: 0 32px;
 		max-width: 640px;
 	}
 
