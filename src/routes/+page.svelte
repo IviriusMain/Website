@@ -48,7 +48,7 @@
             <div class="hero-section">
                 <div class="hero-content">
                     <div class="logo-row">
-                        <img src="/rebound/Rebound.svg" alt="Rebound logo" />
+                        <img src="/rebound/ReboundHub.png" alt="Rebound logo" />
                         <p>Rebound</p>
                     </div>
 
