@@ -8,6 +8,8 @@
     import { menuOpen, docsExpanded } from '$lib/menu';
     import DocsNavTree from '$lib/DocsNavTree.svelte';
     import { icons } from '$lib/icons';
+    import { homeItem, navGroups, contactItem } from '$lib/siteNav';
+    import { docsOverview } from '$lib/docsNav';
 
     const inSection = (prefix) => {
         const path = page.url.pathname;
@@ -15,6 +17,8 @@
     };
 
     const closeMenu = () => menuOpen.set(false);
+
+    const go = (href) => (/^https?:/.test(href) ? (window.location.href = href) : goto(href));
 
     function openMenu() {
         docsExpanded.set(inSection('/docs'));
@@ -131,33 +135,22 @@
                 <div class="items">
                     <div style="width: 1px; height: 30px; margin-left: 15px; align-self: center; background-color: var(--fds-divider-stroke-default);"></div>
                     <Fluent.MenuBar style="color: var(--fds-text-primary);  align-self: center; align-items: center;">
-                        <Fluent.MenuBarItem onclick={()=> goto('/')}>Home</Fluent.MenuBarItem>
-                        <Fluent.MenuBarItem>
-                            Apps and Tools
-                            <svelte:fragment slot="flyout">
-                                <Fluent.MenuFlyoutItem onclick={()=>
-                                    (window.location.href = 'https://apps.microsoft.com/detail/9mv281zzf51p?hl=en-US&gl=US')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.textEditor} /></svg>Ivirius Text Editor</Fluent.MenuFlyoutItem>
-                                <Fluent.MenuFlyoutItem onclick={()=>
-                                    (window.location.href = 'https://apps.microsoft.com/detail/9n4t9h9182j5?hl=en-US&gl=US')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.textEditorPlus} /></svg>Ivirius Text Editor Plus</Fluent.MenuFlyoutItem>
-                                <Fluent.MenuFlyoutItem onclick={()=> goto('/rebound')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.rebound} /></svg>Rebound
-                                </Fluent.MenuFlyoutItem>
-                            </svelte:fragment>
-                        </Fluent.MenuBarItem>
-                        <Fluent.MenuBarItem>
-                            Community
-                            <svelte:fragment slot="flyout">
-                                <Fluent.MenuFlyoutItem onclick={()=> goto('/docs')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.docs} /></svg>Docs</Fluent.MenuFlyoutItem>
-                                <Fluent.MenuFlyoutItem onclick={()=> goto('/news')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.news} /></svg>News</Fluent.MenuFlyoutItem>
-                                <Fluent.MenuFlyoutItem onclick={()=> goto('/discord')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.discord} /></svg>Discord Server</Fluent.MenuFlyoutItem>
-                                <Fluent.MenuFlyoutItem onclick={()=> goto('/fluxer')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.fluxer} /></svg>Fluxer Server</Fluent.MenuFlyoutItem>
-                            </svelte:fragment>
-                        </Fluent.MenuBarItem>
+                        <Fluent.MenuBarItem onclick={() => go(homeItem.href)}>{homeItem.title}</Fluent.MenuBarItem>
+                        {#each navGroups as group}
+                            <Fluent.MenuBarItem>
+                                {group.title}
+                                <svelte:fragment slot="flyout">
+                                    {#each group.items as item}
+                                        <Fluent.MenuFlyoutItem onclick={() => go(item.href)}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons[item.icon]} /></svg>{item.title}</Fluent.MenuFlyoutItem>
+                                    {/each}
+                                </svelte:fragment>
+                            </Fluent.MenuBarItem>
+                        {/each}
                     </Fluent.MenuBar>
                 </div>
             </div>
             <div class="contact_button">
-                <Fluent.Button onclick={()=> goto('/contact')} style="color: var(--fds-text-primary); height: 32px; align-self: center; align-items: center;" variant="hyperlink" > Contact
-                </Fluent.Button>
+                <Fluent.Button onclick={() => go(contactItem.href)} style="color: var(--fds-text-primary); height: 32px; align-self: center; align-items: center;" variant="hyperlink">{contactItem.title}</Fluent.Button>
             </div>
         </div>
 
@@ -187,41 +180,39 @@
                 </Fluent.IconButton>
             </div>
             <div class="menu-pane-body">
-                <Fluent.ListItem href="/" selected={page.url.pathname === '/'}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.home} /></svg>Home</Fluent.ListItem>
-
-                <div class="menu-sep"></div>
-                <div class="menu-pane-label">Apps and Tools</div>
-                <Fluent.ListItem href="https://apps.microsoft.com/detail/9mv281zzf51p?hl=en-US&gl=US"><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.textEditor} /></svg>Ivirius Text Editor</Fluent.ListItem>
-                <Fluent.ListItem href="https://apps.microsoft.com/detail/9n4t9h9182j5?hl=en-US&gl=US"><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.textEditorPlus} /></svg>Ivirius Text Editor Plus</Fluent.ListItem>
-                <Fluent.ListItem href="/rebound" selected={inSection('/rebound')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.rebound} /></svg>Rebound</Fluent.ListItem>
-
-                <div class="menu-sep"></div>
-                <div class="menu-pane-label">Community</div>
-                <button
-                    type="button"
-                    class="menu-parent"
-                    class:selected={inSection('/docs') && !$docsExpanded}
-                    aria-expanded={$docsExpanded}
-                    onclick={() => docsExpanded.update((v) => !v)}
-                >
-                    <svg class="menu-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.docs} /></svg>
-                    <span>Docs</span>
-                    <svg class="menu-chevron" class:open={$docsExpanded} width="12" height="12" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                        <path d="M2.5 6.875a.625.625 0 0 1 1.06-.44L10 12.86l6.44-6.43a.625.625 0 0 1 .88.88l-6.88 6.88a.625.625 0 0 1-.88 0L2.69 7.31a.625.625 0 0 1-.19-.435Z" />
-                    </svg>
-                </button>
-                {#if $docsExpanded}
-                    <div class="menu-children" transition:slide={{ duration: 200 }}>
-                        <Fluent.ListItem href="/docs" selected={page.url.pathname.replace(/\/$/, '') === '/docs'}>Overview</Fluent.ListItem>
-                        <DocsNavTree currentPath={page.url.pathname.replace(/\/$/, '') || '/'} />
-                    </div>
-                {/if}
-                <Fluent.ListItem href="/news" selected={inSection('/news')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.news} /></svg>News</Fluent.ListItem>
-                <Fluent.ListItem href="/discord"><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.discord} /></svg>Discord Server</Fluent.ListItem>
-                <Fluent.ListItem href="/fluxer"><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.fluxer} /></svg>Fluxer Server</Fluent.ListItem>
+                <Fluent.ListItem href={homeItem.href} selected={page.url.pathname === homeItem.href}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons[homeItem.icon]} /></svg>{homeItem.title}</Fluent.ListItem>
+                {#each navGroups as group}
+                    <div class="menu-sep"></div>
+                    <div class="menu-pane-label">{group.title}</div>
+                    {#each group.items as item}
+                        {#if item.href === docsOverview.href}
+                            <button
+                                type="button"
+                                class="menu-parent"
+                                class:selected={inSection(item.href) && !$docsExpanded}
+                                aria-expanded={$docsExpanded}
+                                onclick={() => docsExpanded.update((v) => !v)}
+                            >
+                                <svg class="menu-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons[item.icon]} /></svg>
+                                <span>{item.title}</span>
+                                <svg class="menu-chevron" class:open={$docsExpanded} width="12" height="12" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path d="M2.5 6.875a.625.625 0 0 1 1.06-.44L10 12.86l6.44-6.43a.625.625 0 0 1 .88.88l-6.88 6.88a.625.625 0 0 1-.88 0L2.69 7.31a.625.625 0 0 1-.19-.435Z" />
+                                </svg>
+                            </button>
+                            {#if $docsExpanded}
+                                <div class="menu-children" transition:slide={{ duration: 200 }}>
+                                    <Fluent.ListItem href={docsOverview.href} selected={page.url.pathname.replace(/\/$/, '') === docsOverview.href}>{docsOverview.title}</Fluent.ListItem>
+                                    <DocsNavTree currentPath={page.url.pathname.replace(/\/$/, '') || '/'} />
+                                </div>
+                            {/if}
+                        {:else}
+                            <Fluent.ListItem href={item.href} selected={inSection(item.href)}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons[item.icon]} /></svg>{item.title}</Fluent.ListItem>
+                        {/if}
+                    {/each}
+                {/each}
             </div>
             <div class="menu-pane-footer">
-                <Fluent.ListItem href="/contact" selected={inSection('/contact')}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons.contact} /></svg>Contact</Fluent.ListItem>
+                <Fluent.ListItem href={contactItem.href} selected={inSection(contactItem.href)}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons[contactItem.icon]} /></svg>{contactItem.title}</Fluent.ListItem>
             </div>
         </div>
     </main>

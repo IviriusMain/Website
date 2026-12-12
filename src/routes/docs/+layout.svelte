@@ -2,7 +2,7 @@
   import * as Fluent from "fluent-svelte";
   import { afterNavigate } from "$app/navigation";
   import { page } from '$app/state';
-  import { flattenDocs } from '$lib/docsNav';
+  import { flattenDocs, docsOverview } from '$lib/docsNav';
   import DocsNavTree from '$lib/DocsNavTree.svelte';
   import './markdown.css';
 
@@ -45,7 +45,7 @@
 
 <div class="docs-layout">
   <aside class="docs-sidebar">
-    <Fluent.ListItem href="/docs" selected={currentPath === '/docs'}>Home</Fluent.ListItem>
+    <Fluent.ListItem href={docsOverview.href} selected={currentPath === docsOverview.href}>{docsOverview.title}</Fluent.ListItem>
     <div class="nav-divider"></div>
     <nav aria-label="Documentation">
       <DocsNavTree {currentPath} />

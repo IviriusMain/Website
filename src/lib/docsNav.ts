@@ -94,6 +94,8 @@ function buildNavigation(): DocCategory[] {
   return rootCategories;
 }
 
+export const docsOverview = { title: 'Overview', href: '/docs' };
+
 export const docsNavigation = buildNavigation();
 
 export function categoryContains(category: DocCategory, path: string): boolean {
