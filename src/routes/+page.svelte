@@ -412,7 +412,7 @@
         .logo-row {
         	display: flex;
         	align-items: center;
-        	gap: 27px;
+        	gap: 16px;
         }
 
         .hero-divider {
@@ -492,7 +492,7 @@
     }
 
     .hero-content .logo-row {
-        gap: 23px;
+        gap: 14px;
     }
 
     .logo-row img {
