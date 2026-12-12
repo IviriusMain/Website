@@ -20,7 +20,7 @@ In this section, you can find documentation about us, our products, motivations,
 # FAQ
 
 <div class="faq">
-<Fluent.Expander>
+<Fluent.Expander expanded>
   Do your apps work on Linux?
   <svelte:fragment slot="content">No, our applications do not support Linux and cannot run under Wine. Projects that rely heavily on Windows-exclusive APIs, such as Rebound, will not be ported to Linux. However, general-purpose apps like Ivirius Text Editor may have Linux builds in the future using cross-platform frameworks like Uno Platform.</svelte:fragment>
 </Fluent.Expander>
