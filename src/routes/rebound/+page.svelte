@@ -106,6 +106,7 @@ function stopDrag(event: PointerEvent) {
     ] as const;
 
     const BEAM_RIGHT_INSET = 120;
+    const BEAM_TITLE_GAP = 40;
     const BEAM_HALF_LENGTH_FRACTION = 0.9;
     const BEAM_CURSOR_PULL = 0.5;
 
@@ -241,8 +242,33 @@ function stopDrag(event: PointerEvent) {
             this.render(this.elapsed);
         }
 
+        private getBeamCenterX(): number {
+            const desired = this.width - BEAM_RIGHT_INSET;
+            const title = this.root.querySelector("h1");
+
+            if (!title)
+                return desired;
+
+            const range = document.createRange();
+            range.selectNodeContents(title);
+
+            const rects = Array.from(range.getClientRects());
+
+            if (!rects.length)
+                return desired;
+
+            const textRight =
+                Math.max(...rects.map((r) => r.right)) -
+                this.root.getBoundingClientRect().left;
+
+            return Math.max(
+                desired,
+                Math.min(textRight + BEAM_TITLE_GAP, this.width - 16)
+            );
+        }
+
         private layout(): void {
-            this.beamCenterX = this.width - BEAM_RIGHT_INSET;
+            this.beamCenterX = this.getBeamCenterX();
             this.beamCenterY = this.height / 2;
 
             this.beamHalfLengthTarget = this.getBeamHalfLength();
@@ -263,7 +289,7 @@ function stopDrag(event: PointerEvent) {
         }
 
         private getBeamHalfLength(): number {
-            const centerX = this.width - BEAM_RIGHT_INSET;
+            const centerX = this.getBeamCenterX();
 
             const full = Math.max(
                 centerX * BEAM_HALF_LENGTH_FRACTION,
