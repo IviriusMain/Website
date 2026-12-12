@@ -338,12 +338,12 @@
         	}
 
         	.logo-row img {
-        		width: 34px;
+        		width: 48px;
         		height: auto;
         	}
 
         	.hero-content .logo-row p {
-        		font-size: 38px;
+        		font-size: 34px;
         		font-weight: 650;
         		margin: 0;
         	}
@@ -412,7 +412,7 @@
         .logo-row {
         	display: flex;
         	align-items: center;
-        	gap: 8px;
+        	gap: 27px;
         }
 
         .hero-divider {
@@ -491,12 +491,16 @@
         height: clamp(180px, 32svh, 300px);
     }
 
+    .hero-content .logo-row {
+        gap: 23px;
+    }
+
     .logo-row img {
-        width: 30px;
+        width: 41px;
     }
 
     .hero-content .logo-row p {
-        font-size: 30px;
+        font-size: 29px;
     }
 }
 
