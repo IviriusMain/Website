@@ -343,7 +343,7 @@
         	}
 
         	.hero-content .logo-row p {
-        		font-size: 44px;
+        		font-size: 38px;
         		font-weight: 650;
         		margin: 0;
         	}
@@ -496,7 +496,7 @@
     }
 
     .hero-content .logo-row p {
-        font-size: 34px;
+        font-size: 30px;
     }
 }
 
