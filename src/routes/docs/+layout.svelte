@@ -292,11 +292,11 @@
   <div class="docs-pane" class:open={paneOpen} aria-hidden={!paneOpen} inert={!paneOpen}>
     <div class="pane-header">
       <span>Documentation</span>
-      <Fluent.Button aria-label="Close navigation" onclick={() => (paneOpen = false)}>
+<button type="button" class="pane-close" aria-label="Close navigation" onclick={() => (paneOpen = false)}>
         <svg width="12" height="12" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
           <path d="M3.4 2.3 10 8.9l6.6-6.6 1.1 1.1L11.1 10l6.6 6.6-1.1 1.1L10 11.1l-6.6 6.6-1.1-1.1L8.9 10 2.3 3.4Z" />
         </svg>
-      </Fluent.Button>
+      </button>
     </div>
     <div class="pane-body">{@render navTree()}</div>
   </div>
@@ -536,6 +536,26 @@
       visibility: visible;
       transition: transform 250ms cubic-bezier(0.1, 0.9, 0.2, 1);
     }
+
+    .pane-close {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: none;
+      border-radius: var(--fds-control-corner-radius);
+      background: transparent;
+      color: var(--fds-text-primary);
+      cursor: pointer;
+      transition: background 83ms linear;
+    }
+    @media (hover: hover) {
+      .pane-close:hover { background: var(--fds-subtle-fill-secondary); }
+    }
+    .pane-close:active { background: var(--fds-subtle-fill-tertiary); }
+    .pane-close:focus-visible { outline: 2px solid var(--fds-focus-stroke-outer); }
 
     .pane-header {
       display: flex;

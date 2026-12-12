@@ -3,8 +3,14 @@
     	import * as Fluent from 'fluent-svelte';
     	import 'fluent-svelte/theme.css';
     	import { goto, afterNavigate } from '$app/navigation';
+    	import { page } from '$app/state';
 
     let menuOpen = false;
+
+    const inSection = (prefix) => {
+        const path = page.url.pathname;
+        return path === prefix || path.startsWith(prefix + '/');
+    };
 
     afterNavigate(() => {
         menuOpen = false;
@@ -116,18 +122,19 @@
                 </button>
             </div>
             <div class="menu-pane-body">
-                <Fluent.ListItem href="/">Home</Fluent.ListItem>
+                <Fluent.ListItem href="/" selected={page.url.pathname === '/'}>Home</Fluent.ListItem>
                 <div class="menu-pane-label">Apps and Tools</div>
                 <Fluent.ListItem href="https://apps.microsoft.com/detail/9mv281zzf51p?hl=en-US&gl=US">Ivirius Text Editor</Fluent.ListItem>
                 <Fluent.ListItem href="https://apps.microsoft.com/detail/9n4t9h9182j5?hl=en-US&gl=US">Ivirius Text Editor Plus</Fluent.ListItem>
-                <Fluent.ListItem href="/rebound">Rebound</Fluent.ListItem>
+                <Fluent.ListItem href="/rebound" selected={inSection('/rebound')}>Rebound</Fluent.ListItem>
                 <div class="menu-pane-label">Community</div>
-                <Fluent.ListItem href="/docs">Docs</Fluent.ListItem>
-                <Fluent.ListItem href="/news">News</Fluent.ListItem>
+                <Fluent.ListItem href="/docs" selected={inSection('/docs')}>Docs</Fluent.ListItem>
+                <Fluent.ListItem href="/news" selected={inSection('/news')}>News</Fluent.ListItem>
                 <Fluent.ListItem href="/discord">Discord Server</Fluent.ListItem>
                 <Fluent.ListItem href="/fluxer">Fluxer Server</Fluent.ListItem>
-                <div class="menu-pane-label"></div>
-                <Fluent.ListItem href="/contact">Contact</Fluent.ListItem>
+            </div>
+            <div class="menu-pane-footer">
+                <Fluent.ListItem href="/contact" selected={inSection('/contact')}>Contact</Fluent.ListItem>
             </div>
         </div>
     </main>
@@ -139,7 +146,7 @@
       flex-direction: column;
       min-height: 100vh;
       position: relative; /* needed for pseudo-element */
-      overflow: hidden;
+      overflow: clip; /* hidden would break position: sticky inside */
 
       /* fallback solid background */
       background: #111; /* dark mode default */
@@ -380,16 +387,15 @@
 	}
 
 	.menu-pane-label {
-		margin: 16px 12px 4px;
-		padding-top: 12px;
-		border-top: 1px solid var(--fds-divider-stroke-default);
+		margin: 20px 17px 4px;
 		font-size: 12px;
+		font-weight: 600;
 		color: var(--fds-text-secondary);
 	}
-	.menu-pane-label:empty {
-		margin-top: 8px;
-		padding-top: 0;
-		height: 1px;
+
+	.menu-pane-footer {
+		padding: 8px 8px calc(12px + env(safe-area-inset-bottom));
+		border-top: 1px solid var(--fds-divider-stroke-default);
 	}
 
 	@media (prefers-reduced-motion: reduce) {
