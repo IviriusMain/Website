@@ -338,7 +338,7 @@
         	}
 
         	.logo-row img {
-        		width: 28px;
+        		width: 34px;
         		height: auto;
         	}
 
@@ -492,7 +492,7 @@
     }
 
     .logo-row img {
-        width: 24px;
+        width: 30px;
     }
 
     .hero-content .logo-row p {
