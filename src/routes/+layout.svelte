@@ -7,7 +7,7 @@
     import { page } from '$app/state';
     import { menuOpen, docsExpanded } from '$lib/menu';
     import DocsNavTree from '$lib/DocsNavTree.svelte';
-    import { icons } from '$lib/icons';
+    import { icons, iconTransform } from '$lib/icons';
     import { homeItem, navGroups, contactItem } from '$lib/siteNav';
     import { docsOverview } from '$lib/docsNav';
 
@@ -143,7 +143,7 @@
                                 <svg class="bar-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons[group.icon]} /></svg>{group.title}
                                 <svelte:fragment slot="flyout">
                                     {#each group.items as item}
-                                        <Fluent.MenuFlyoutItem onclick={() => go(item.href)}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{#if item.image}<image href={item.image} width="16" height="16" />{:else}<path d={icons[item.icon]} />{/if}</svg>{item.title}</Fluent.MenuFlyoutItem>
+                                        <Fluent.MenuFlyoutItem onclick={() => go(item.href)}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{#if item.image}<image href={item.image} width="16" height="16" />{:else}<path d={icons[item.icon]} transform={iconTransform[item.icon]} />{/if}</svg>{item.title}</Fluent.MenuFlyoutItem>
                                     {/each}
                                 </svelte:fragment>
                             </Fluent.MenuBarItem>
@@ -152,7 +152,7 @@
                 </div>
             </div>
             <div class="contact_button">
-                <Fluent.Button onclick={() => go(contactItem.href)} style="color: var(--fds-text-primary); height: 32px; align-self: center; align-items: center;" variant="hyperlink">{contactItem.title}</Fluent.Button>
+                <Fluent.Button onclick={() => go(contactItem.href)} style="color: var(--fds-text-primary); height: 32px; align-self: center; align-items: center;" variant="hyperlink"><svg class="bar-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={icons[contactItem.icon]} /></svg>{contactItem.title}</Fluent.Button>
             </div>
         </div>
 
@@ -208,7 +208,7 @@
                                 </div>
                             {/if}
                         {:else}
-                            <Fluent.ListItem href={item.href} selected={inSection(item.href)}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{#if item.image}<image href={item.image} width="16" height="16" />{:else}<path d={icons[item.icon]} />{/if}</svg>{item.title}</Fluent.ListItem>
+                            <Fluent.ListItem href={item.href} selected={inSection(item.href)}><svg slot="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">{#if item.image}<image href={item.image} width="16" height="16" />{:else}<path d={icons[item.icon]} transform={iconTransform[item.icon]} />{/if}</svg>{item.title}</Fluent.ListItem>
                         {/if}
                     {/each}
                 {/each}
