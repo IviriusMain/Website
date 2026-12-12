@@ -509,7 +509,7 @@
     .scrim {
       display: block;
       position: fixed;
-      inset: 0;
+      inset: 70px 0 0 0;
       z-index: 20;
       background: var(--fds-smoke-background-default);
     }
@@ -518,7 +518,7 @@
       display: flex;
       flex-direction: column;
       position: fixed;
-      top: 0;
+      top: 70px;
       bottom: 0;
       left: 0;
       z-index: 21;

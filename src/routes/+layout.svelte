@@ -2,8 +2,16 @@
     import './styles.css';
     	import * as Fluent from 'fluent-svelte';
     	import 'fluent-svelte/theme.css';
-    	import { goto } from '$app/navigation';
+    	import { goto, afterNavigate } from '$app/navigation';
+
+    let menuOpen = false;
+
+    afterNavigate(() => {
+        menuOpen = false;
+    });
 </script>
+
+<svelte:window on:keydown={(e) => e.key === 'Escape' && (menuOpen = false)} />
 
 <div class="app">
     <main>
@@ -48,45 +56,11 @@
             <div class="navbar-bkg"></div>
             <!-- Mobile menu button first -->
             <div class="menu_button">
-                <Fluent.MenuBar style="color: var(--fds-text-primary); align-self: center; align-items: center">
-                    <Fluent.MenuBar style="color: var(--fds-text-primary); align-self: center; align-items: center">
-                        <Fluent.MenuBarItem><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="16" height="16" fill="currentColor" style="margin-top: 6px; margin-bottom: 6px;">
-								<path
-									d="M0.625 3.75 C0.455729 3.75 0.309245 3.688152 0.185547 3.564453 C0.061849 3.440756 0 3.294271 0 3.125 C0 2.95573 0.061849 2.809246 0.185547 2.685547 C0.309245 2.56185 0.455729 2.5 0.625 2.5 L19.375 2.5 C19.54427 2.5 19.690754 2.56185 19.814453 2.685547 C19.93815 2.809246 20 2.95573 20 3.125 C20 3.294271 19.93815 3.440756 19.814453 3.564453 C19.690754 3.688152 19.54427 3.75 19.375 3.75 Z
-           M0.625 10 C0.455729 10 0.309245 9.938151 0.185547 9.814453 C0.061849 9.690756 0 9.544271 0 9.375 C0 9.205729 0.061849 9.059245 0.185547 8.935547 C0.309245 8.81185 0.455729 8.75 0.625 8.75 L19.375 8.75 C19.54427 8.75 19.690754 8.81185 19.814453 8.935547 C19.93815 9.059245 20 9.205729 20 9.375 C20 9.544271 19.93815 9.690756 19.814453 9.814453 C19.690754 9.938151 19.54427 10 19.375 10 Z
-           M0.625 16.25 C0.455729 16.25 0.309245 16.188152 0.185547 16.064453 C0.061849 15.940756 0 15.794271 0 15.625 C0 15.455729 0.061849 15.309245 0.185547 15.185547 C0.309245 15.06185 0.455729 15 0.625 15 L19.375 15 C19.54427 15 19.690754 15.06185 19.814453 15.185547 C19.93815 15.309245 20 15.455729 20 15.625 C20 15.794271 19.93815 15.940756 19.814453 16.064453 C19.690754 16.188152 19.54427 16.25 19.375 16.25 Z"
-								/>
-							</svg>
-
-                            <svelte:fragment slot="flyout">
-                                <Fluent.MenuFlyoutItem onclick={()=> goto('/')}>Home</Fluent.MenuFlyoutItem>
-                                <Fluent.MenuFlyoutItem cascading>Apps and Tools
-
-                                    <svelte:fragment slot="flyout">
-                                        <Fluent.MenuFlyoutItem onclick={()=>
-                                            (window.location.href = 'https://apps.microsoft.com/detail/9mv281zzf51p?hl=en-US&gl=US')} >Ivirius Text Editor</Fluent.MenuFlyoutItem>
-                                        <Fluent.MenuFlyoutItem onclick={()=>
-                                            (window.location.href = 'https://apps.microsoft.com/detail/9n4t9h9182j5?hl=en-US&gl=US')} >Ivirius Text Editor Plus</Fluent.MenuFlyoutItem>
-                                        <Fluent.MenuFlyoutItem onclick={()=> goto('/rebound')} >Rebound
-                                        </Fluent.MenuFlyoutItem>
-                                    </svelte:fragment>
-                                </Fluent.MenuFlyoutItem>
-                                <Fluent.MenuFlyoutItem cascading>Community
-                                    <svelte:fragment slot="flyout">
-                                        <Fluent.MenuFlyoutItem onclick={()=> goto('/docs')} >Docs
-                                        </Fluent.MenuFlyoutItem>
-                                        <Fluent.MenuFlyoutItem onclick={()=> goto('/news')} >News
-                                        </Fluent.MenuFlyoutItem>
-                                        <Fluent.MenuFlyoutItem onclick={()=> goto('/discord')} >Discord Server</Fluent.MenuFlyoutItem>
-                                        <Fluent.MenuFlyoutItem onclick={()=> goto('/fluxer')} >Fluxer Server</Fluent.MenuFlyoutItem>
-                                    </svelte:fragment>
-                                </Fluent.MenuFlyoutItem>
-                                <Fluent.MenuFlyoutItem onclick={()=> goto('/contact')} >Contact
-                                </Fluent.MenuFlyoutItem>
-                            </svelte:fragment>
-                        </Fluent.MenuBarItem>
-                    </Fluent.MenuBar>
-                </Fluent.MenuBar>
+                <button type="button" class="menu-toggle" aria-label="Open menu" aria-expanded={menuOpen} onclick={() => (menuOpen = true)}>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+                        <path d="M0.625 3.75a.625.625 0 0 1 0-1.25h18.75a.625.625 0 0 1 0 1.25ZM0.625 10a.625.625 0 0 1 0-1.25h18.75a.625.625 0 0 1 0 1.25ZM0.625 16.25a.625.625 0 0 1 0-1.25h18.75a.625.625 0 0 1 0 1.25Z" />
+                    </svg>
+                </button>
             </div>
 
             <div class="menu">
@@ -124,6 +98,36 @@
             <div class="contact_button">
                 <Fluent.Button onclick={()=> goto('/contact')} style="color: var(--fds-text-primary); height: 32px; align-self: center; margin-top: 3px; align-items: center;" variant="hyperlink" > Contact
                 </Fluent.Button>
+            </div>
+        </div>
+
+        {#if menuOpen}
+            <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+            <div class="menu-scrim" onclick={() => (menuOpen = false)}></div>
+        {/if}
+        <div class="menu-pane" class:open={menuOpen} aria-hidden={!menuOpen} inert={!menuOpen}>
+            <div class="menu-pane-header">
+                <img src="https://ivirius.com/favicon.png" alt="" />
+                <span>Ivirius Community</span>
+                <button type="button" class="menu-toggle" aria-label="Close menu" onclick={() => (menuOpen = false)}>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="12" height="12" fill="currentColor" aria-hidden="true">
+                        <path d="M3.4 2.3 10 8.9l6.6-6.6 1.1 1.1L11.1 10l6.6 6.6-1.1 1.1L10 11.1l-6.6 6.6-1.1-1.1L8.9 10 2.3 3.4Z" />
+                    </svg>
+                </button>
+            </div>
+            <div class="menu-pane-body">
+                <Fluent.ListItem href="/">Home</Fluent.ListItem>
+                <div class="menu-pane-label">Apps and Tools</div>
+                <Fluent.ListItem href="https://apps.microsoft.com/detail/9mv281zzf51p?hl=en-US&gl=US">Ivirius Text Editor</Fluent.ListItem>
+                <Fluent.ListItem href="https://apps.microsoft.com/detail/9n4t9h9182j5?hl=en-US&gl=US">Ivirius Text Editor Plus</Fluent.ListItem>
+                <Fluent.ListItem href="/rebound">Rebound</Fluent.ListItem>
+                <div class="menu-pane-label">Community</div>
+                <Fluent.ListItem href="/docs">Docs</Fluent.ListItem>
+                <Fluent.ListItem href="/news">News</Fluent.ListItem>
+                <Fluent.ListItem href="/discord">Discord Server</Fluent.ListItem>
+                <Fluent.ListItem href="/fluxer">Fluxer Server</Fluent.ListItem>
+                <div class="menu-pane-label"></div>
+                <Fluent.ListItem href="/contact">Contact</Fluent.ListItem>
             </div>
         </div>
     </main>
@@ -286,4 +290,112 @@
     --fds-accent-dark-2: 159, 45%, 35% !important;
     --fds-accent-dark-3: 170, 45%, 26% !important;
         }
+
+	.menu-toggle {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		padding: 0;
+		border: none;
+		border-radius: var(--fds-control-corner-radius);
+		background: transparent;
+		color: var(--fds-text-primary);
+		cursor: pointer;
+		transition: background 83ms linear;
+	}
+	@media (hover: hover) {
+		.menu-toggle:hover {
+			background: var(--fds-subtle-fill-secondary);
+		}
+	}
+	.menu-toggle:active {
+		background: var(--fds-subtle-fill-tertiary);
+	}
+	.menu-toggle:focus-visible {
+		outline: 2px solid var(--fds-focus-stroke-outer);
+	}
+
+	.menu-scrim,
+	.menu-pane {
+		display: none;
+	}
+
+	@media (max-width: 700px) {
+		.menu-scrim {
+			display: block;
+			position: fixed;
+			inset: 0;
+			z-index: 40;
+			background: var(--fds-smoke-background-default);
+		}
+
+		.menu-pane {
+			display: flex;
+			flex-direction: column;
+			position: fixed;
+			top: 0;
+			bottom: 0;
+			left: 0;
+			z-index: 41;
+			width: min(320px, 86vw);
+			background: var(--fds-solid-background-secondary);
+			border-right: 1px solid var(--fds-surface-stroke-flyout);
+			border-radius: 0 var(--fds-overlay-corner-radius) var(--fds-overlay-corner-radius) 0;
+			box-shadow: 0 8px 16px rgba(0, 0, 0, 0.26);
+			transform: translateX(-100%);
+			visibility: hidden;
+			transition: transform 250ms cubic-bezier(0.1, 0.9, 0.2, 1), visibility 0s 250ms;
+		}
+
+		.menu-pane.open {
+			transform: none;
+			visibility: visible;
+			transition: transform 250ms cubic-bezier(0.1, 0.9, 0.2, 1);
+		}
+	}
+
+	.menu-pane-header {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 12px 12px 8px 20px;
+		font-size: 18px;
+		font-weight: 600;
+	}
+	.menu-pane-header img {
+		width: 32px;
+		height: 32px;
+	}
+	.menu-pane-header span {
+		flex: 1;
+	}
+
+	.menu-pane-body {
+		flex: 1;
+		overflow-y: auto;
+		padding: 0 8px 16px;
+		overscroll-behavior: contain;
+	}
+
+	.menu-pane-label {
+		margin: 16px 12px 4px;
+		padding-top: 12px;
+		border-top: 1px solid var(--fds-divider-stroke-default);
+		font-size: 12px;
+		color: var(--fds-text-secondary);
+	}
+	.menu-pane-label:empty {
+		margin-top: 8px;
+		padding-top: 0;
+		height: 1px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.menu-pane,
+		.menu-pane.open {
+			transition: none;
+		}
+	}
 </style>
