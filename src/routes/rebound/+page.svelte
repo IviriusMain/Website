@@ -106,6 +106,7 @@ function stopDrag(event: PointerEvent) {
     ] as const;
 
     const BEAM_RIGHT_INSET = 120;
+    const BEAM_TITLE_GAP = 40;
     const BEAM_HALF_LENGTH_FRACTION = 0.9;
     const BEAM_CURSOR_PULL = 0.5;
 
@@ -182,8 +183,10 @@ function stopDrag(event: PointerEvent) {
 
             this.resizeObserver.observe(root);
 
+            root.addEventListener("pointerdown", this.onPointerMove);
             root.addEventListener("pointermove", this.onPointerMove);
             root.addEventListener("pointerleave", this.onPointerLeave);
+            root.addEventListener("pointercancel", this.onPointerLeave);
 
             this.resize();
             this.start();
@@ -241,8 +244,33 @@ function stopDrag(event: PointerEvent) {
             this.render(this.elapsed);
         }
 
+        private getBeamCenterX(): number {
+            const desired = this.width - BEAM_RIGHT_INSET;
+            const title = this.root.querySelector("h1");
+
+            if (!title)
+                return desired;
+
+            const range = document.createRange();
+            range.selectNodeContents(title);
+
+            const rects = Array.from(range.getClientRects());
+
+            if (!rects.length)
+                return desired;
+
+            const textRight =
+                Math.max(...rects.map((r) => r.right)) -
+                this.root.getBoundingClientRect().left;
+
+            return Math.max(
+                desired,
+                Math.min(textRight + BEAM_TITLE_GAP, this.width - 16)
+            );
+        }
+
         private layout(): void {
-            this.beamCenterX = this.width - BEAM_RIGHT_INSET;
+            this.beamCenterX = this.getBeamCenterX();
             this.beamCenterY = this.height / 2;
 
             this.beamHalfLengthTarget = this.getBeamHalfLength();
@@ -263,7 +291,7 @@ function stopDrag(event: PointerEvent) {
         }
 
         private getBeamHalfLength(): number {
-            const centerX = this.width - BEAM_RIGHT_INSET;
+            const centerX = this.getBeamCenterX();
 
             const full = Math.max(
                 centerX * BEAM_HALF_LENGTH_FRACTION,
@@ -304,7 +332,10 @@ function stopDrag(event: PointerEvent) {
             this.start();
         };
 
-        private onPointerLeave = (): void => {
+        private onPointerLeave = (event: PointerEvent): void => {
+            if (event.pointerType === "touch" && event.type !== "pointercancel")
+                return;
+
             this.hasPointer = false;
 
             this.glowOpacity = 0;
@@ -591,8 +622,10 @@ function stopDrag(event: PointerEvent) {
 
             this.resizeObserver.disconnect();
 
+            this.root.removeEventListener("pointerdown", this.onPointerMove);
             this.root.removeEventListener("pointermove", this.onPointerMove);
             this.root.removeEventListener("pointerleave", this.onPointerLeave);
+            this.root.removeEventListener("pointercancel", this.onPointerLeave);
 
             this.ctx.clearRect(0, 0, this.width, this.height);
         }
@@ -751,7 +784,7 @@ function stopDrag(event: PointerEvent) {
     <!-- Add more cards as needed -->
 </div>
 
-<h1 style="display: flex; justify-content: center; font-size: 40px; margin-top: 30px;">
+<h1 style="text-align: center; padding: 0 24px; font-size: 40px; margin-top: 30px;">
     Built by the community
 </h1>
 <p style="display: flex; justify-content: center; text-align: center; font-size: 16px; margin: 0 25px 30px 25px;">
@@ -773,7 +806,7 @@ function stopDrag(event: PointerEvent) {
     </div>
 </div>
 
-<h1 style="display: flex; justify-content: center; font-size: 40px; margin-top: 30px;">
+<h1 style="text-align: center; padding: 0 24px; font-size: 40px; margin-top: 30px;">
     Wallpapers
 </h1>
 <p style="display: flex; justify-content: center; text-align: center; font-size: 16px; margin: 0 25px 30px 25px;">
@@ -1180,7 +1213,7 @@ function stopDrag(event: PointerEvent) {
         display: flex;
         flex-direction: row;
         align-items: center;
-        width: 200px;
+        width: min(200px, 100%);
         text-align: left;
         border: 1px solid var(--fds-card-stroke-default);
         box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
@@ -1208,6 +1241,26 @@ function stopDrag(event: PointerEvent) {
         opacity: 0.8;
     }
 
+    @media (max-width: 700px) {
+        .cards-container .card {
+            height: auto !important;
+        }
+
+        .cards-container .card-title {
+            margin-bottom: 32px;
+        }
+    }
+
+    @media (max-width: 520px) {
+        #contributors-panel {
+            width: 100%;
+        }
+
+        .contributor {
+            width: 100%;
+        }
+    }
+
     	.rebound-intro {
         max-width: 1000px;
         padding-inline: 24px;
@@ -1223,9 +1276,11 @@ function stopDrag(event: PointerEvent) {
 
     .rebound-intro p {
         font-size: 16px;
+        line-height: 1.5;
         margin: 32px 0 0;
     }
     .light-scene-header {
+        touch-action: pan-y;
         --scene-accent-color: var(--system-accent-color, #b18ffa);
 
         position: relative;

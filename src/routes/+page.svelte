@@ -48,8 +48,11 @@
             <div class="hero-section">
                 <div class="hero-content">
                     <div class="logo-row">
-                        <img src="./favicon.png" alt="Ivirius Logo" />
-                        <p>Ivirius Community</p>
+                        <picture>
+                            <source srcset="/rebound/Rebound.svg" media="(prefers-color-scheme: light)" />
+                            <img src="/rebound/Rebound_Light.svg" alt="Rebound logo" />
+                        </picture>
+                        <p>Rebound</p>
                     </div>
 
                     <h2 style="font-size: 24px; margin-top: 16px;">Rebound v0.0.11 - A Brand New Start</h2>
@@ -57,9 +60,9 @@
 
                     <Fluent.Button variant="accent" class="download-button" style="margin-top: 8px;" onclick={()=> goto('/download/rebound')}>
                         <div style="display: flex; align-items: center; gap: 12px; padding: 4px;">
-                            <img src="/rebound/ReboundHub.png" width="24" height="24" alt="" />
+                            <img src="/rebound/Package.svg" width="24" height="24" alt="" />
                             <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
-                                <span>Download Rebound Hub</span>
+                                <span>Download Rebound Hub Installer</span>
                                 <span style="margin-top: -8px; font-size: 10px; opacity: 0.75;">
 								x64 and ARM64, MSIX bundle
 							</span>
@@ -70,7 +73,7 @@
 
                 <div class="hero-image-container">
                     <img class="hero-image"
-    loading="eager" src="/rebound/ReboundHubScreenshot.png" alt="Rebound" />
+    loading="eager" src="/rebound/ReboundHubScreenshot.webp" alt="Rebound" />
                 </div>
             </div>
     </main>
@@ -198,7 +201,7 @@
         		gap: 16px;
         		justify-content: center;
         		align-items: center;
-        		padding: 20px;
+        		padding: 20px 20px 72px;
         	}
 
         	/* Individual Card Styles */
@@ -330,13 +333,17 @@
         		margin-bottom: -16px;
         	}
 
+        	.logo-row picture {
+        		display: flex;
+        	}
+
         	.logo-row img {
-        		width: 50px;
+        		width: 48px;
         		height: auto;
         	}
 
-        	.logo-row p {
-        		font-size: 20px;
+        	.hero-content .logo-row p {
+        		font-size: 34px;
         		font-weight: 650;
         		margin: 0;
         	}
@@ -405,7 +412,7 @@
         .logo-row {
         	display: flex;
         	align-items: center;
-        	gap: 8px;
+        	gap: 16px;
         }
 
         .hero-divider {
@@ -436,6 +443,10 @@
     .landing-page {
         min-height: inherit;
         padding: 110px 24px 48px;
+    }
+
+    .landing-content {
+        padding-left: 0;
     }
 
     .hero-content {
@@ -480,12 +491,16 @@
         height: clamp(180px, 32svh, 300px);
     }
 
-    .logo-row img {
-        width: 40px;
+    .hero-content .logo-row {
+        gap: 14px;
     }
 
-    .logo-row p {
-        font-size: 18px;
+    .logo-row img {
+        width: 41px;
+    }
+
+    .hero-content .logo-row p {
+        font-size: 29px;
     }
 }
 

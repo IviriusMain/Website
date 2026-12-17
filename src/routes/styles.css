@@ -29,6 +29,7 @@ body {
 /* Apply the font to the entire app */
 html,
 body {
+	-webkit-tap-highlight-color: transparent;
 	font-family: var(--fds-font-family-text);
 	font-size: var(--fds-body-font-size);
 	margin: 0;
