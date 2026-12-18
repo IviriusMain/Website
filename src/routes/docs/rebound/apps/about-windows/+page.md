@@ -9,19 +9,9 @@ description: "Learn more about the Rebound About applet."
         import "fluent-svelte/theme.css";
 </script>
 
-<!-- Title -->
-<h1 align="center">
-  <span style="display:inline-block; vertical-align:middle;">
-    <img width="32" height="32" alt="AppIcon" src="https://raw.githubusercontent.com/IviriusCommunity/Rebound/refs/heads/main/src/apps/Rebound.About/Assets/AboutWindows.ico" />
-  </span>
-  <span style="display:inline-block; vertical-align:middle;">
-    <strong>Rebound About</strong>
-  </span>
-</h1>
+# Rebound About
 
-<p align="center">
-  A modern WinUI replacement for the classic Windows <code>winver</code> utility.
-</p>
+---
 
 ## Overview
 
@@ -75,15 +65,3 @@ Rebound About supports both light and dark appearances.
 Need the original Windows dialog? Select the pizza button in the bottom-right corner, next to **OK**, to launch the original `winver` utility.
 
 The legacy launch option remains available even when Rebound is not installed.
-
-<!--Styles-->
-<style>
-
-  a {
-    color: var(--fds-accent-default);         /* Text color */
-    text-decoration: none;  /* Removes underline */
-    font-size: 16px;        /* Font size */
-    font-family: Arial, sans-serif;  /* Font family */
-}
-
-</style>
