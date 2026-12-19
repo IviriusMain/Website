@@ -13,55 +13,53 @@ description: "Learn more about the Rebound About applet."
 
 ---
 
-## Overview
+Rebound About is the Rebound version of Windows' deprecated `winver` utility; modernized using WinUI.
 
-**Rebound About** is a modern take on Windows' classic *About Windows* dialog, designed for Rebound. Built with WinUI, it preserves the original purpose of `winver` while providing a more detailed view of your operating system, hardware, and Rebound installation.
+The application comes in two layouts that can be swapped by resizing the window.
 
-## Features
+| Compact layout | Extended layout |
+| - | - |
+| <img alt="Rebound About compact layout in light theme" src="/docs/rebound/apps/about-windows/compact.png" /> | <img alt="Rebound About compact layout in light theme" src="/docs/rebound/apps/about-windows/expanded.png" /> |
 
-### Compact layout
+The compact layout has a tab row below the OS logo to navigate between generic OS info and legal information.
 
-<p align="center">
-  <img width="413" alt="Rebound About compact layout in light theme" src="https://github.com/user-attachments/assets/f51aacb5-3321-49e6-b903-3fb3c107549c" />
-</p>
+The extended layout can display additional accent color information and a vertically split ghost wallpaper behind the central card, as seen in the image above.
 
-Get a quick overview of your system, including:
+Rebound version, specs cards, user greeting, activation state, and compact layout tabs can be toggled from Rebound Hub.
 
-- Windows version and edition
-- Windows installation date and activation status
-- Computer name
-- CPU, GPU, and installed RAM
-- Current Rebound version
+## Available fields
 
-The hardware cards and Rebound version information can be independently toggled in Rebound Hub settings.
-
-### Expanded layout
-
-<p align="center">
-  <img width="1440" alt="Rebound About expanded system information layout" src="https://github.com/user-attachments/assets/927c664d-e4bd-46d1-9bb0-f81aa68fed76" />
-</p>
-
-Explore a more detailed collection of system information, including:
-
-- Local IP address and device details
-- Motherboard and hardware model information
-- System accent colors and gradients
-- Live resource usage
-- Additional Windows and Rebound version details
-
-The expanded layout is designed to provide all the information you would need to grab quickly without digging through menus.
-
-## Light and dark themes
-
-Rebound About supports both light and dark appearances.
-
-| Light theme | Dark theme |
-|:---:|:---:|
-| <img width="413" alt="Compact layout in light theme" src="https://github.com/user-attachments/assets/f51aacb5-3321-49e6-b903-3fb3c107549c" /> | <img width="423" alt="Compact layout in dark theme" src="https://github.com/user-attachments/assets/860f894b-0c38-4121-b203-39263a4dbed3" /> |
-| <img width="1440" alt="Expanded layout in light theme" src="https://github.com/user-attachments/assets/927c664d-e4bd-46d1-9bb0-f81aa68fed76" /> | <img width="1440" alt="Expanded layout in dark theme" src="https://github.com/user-attachments/assets/a1301e35-3f1b-40a1-820c-1cd3c870f913" /> |
-
-## Legacy compatibility
-
-Need the original Windows dialog? Select the pizza button in the bottom-right corner, next to **OK**, to launch the original `winver` utility.
-
-The legacy launch option remains available even when Rebound is not installed.
+| Field | Availability |
+| - | - |
+| OS logo | Both layouts |
+| Version | Both layouts |
+| Edition | Both layouts |
+| Installed on | Both layouts |
+| Computer name | Both layouts |
+| Architecture | Extended layout |
+| Pagefile | Extended layout |
+| Device manufacturer | Extended layout |
+| Device model | Extended layout |
+| Motherboard model | Extended layout |
+| Uptime | Extended layout |
+| Locale | Extended layout |
+| Local IP | Extended layout |
+| Display resolution | Extended layout |
+| Display refresh rate | Extended layout |
+| Scaling factor | Extended layout |
+| CPU name | Both layouts |
+| CPU usage | Extended layout |
+| GPU name | Both layouts |
+| GPU usage | Extended layout |
+| Available RAM | Both layouts |
+| RAM usage | Extended layout |
+| Storage | Extended layout |
+| Rebound version | Both layouts |
+| License information | Both layouts |
+| User information | Both layouts |
+| User account type (user or administrator) | Extended layout |
+| Account connectivity type (Microsoft account or Local account) | Extended layout |
+| Accent color palette | Extended layout |
+| Saturation gradient (accent color) | Extended layout |
+| Brightness gradient (accent color) | Extended layout |
+| Activation information | Both layouts |

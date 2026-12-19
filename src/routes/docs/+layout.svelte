@@ -114,9 +114,6 @@
 
   :global(.docs-content img) {
     max-width: 100%;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    border: 1px solid var(--fds-card-stroke-default);
     margin: 16px auto;
     display: block;
   }
