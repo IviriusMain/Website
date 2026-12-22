@@ -169,7 +169,7 @@
     <div class="glow glow-editor-b" aria-hidden="true"></div>
 
     <header class="section-head">
-        <span class="eyebrow">Ivirius Text Editor</span>
+        <div class="section-logo"><img src="/home-page/apps/IviriusTextEditor.png" width="40" height="40" alt="" loading="lazy" />Ivirius Text Editor</div>
         <h2 id="editors-title">WordPad is neglected. We gave it the WinUI treatment.</h2>
         <p>The #1 WinUI WordPad replacement in the Microsoft Store, in a free edition and a Plus edition.</p>
     </header>
@@ -502,15 +502,6 @@
         overflow: hidden;
         clip-path: inset(50%);
         white-space: nowrap;
-    }
-
-    .eyebrow {
-        font-family: var(--fds-font-family-small);
-        font-size: 12px;
-        font-weight: 600;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        color: var(--fds-text-secondary);
     }
 
     .section-head h2 {
