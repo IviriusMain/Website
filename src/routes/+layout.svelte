@@ -339,7 +339,7 @@
     		margin-right: 10px; /* optional spacing between button and logo */
     	}
     	/* Make items move to the overflow pane dynamically */
-    	@media (max-width: 700px) {
+    	@media (max-width: 800px) {
     		.navbar {
     			align-items: center;
     		}
@@ -390,7 +390,7 @@
 		}
 	}
 
-	@media (max-width: 700px) {
+	@media (max-width: 800px) {
 		.menu-scrim {
 			display: block;
 			position: fixed;
