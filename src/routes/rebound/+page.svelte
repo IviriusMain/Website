@@ -1,5 +1,5 @@
 <script lang="ts">
-    //Imports
+//Imports
     	import * as Fluent from 'fluent-svelte';
     	import 'fluent-svelte/theme.css';
 
@@ -637,689 +637,344 @@ function stopDrag(event: PointerEvent) {
     		return () => scene.destroy();
     	});
 
-        function downloadImage(url) {
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = url.split('/').pop();
-            a.click();
-        }
+
+
+    type Wallpaper = { title: string; variant: string; src: string; group: string };
+
+    const wallpapers: Wallpaper[] = [
+        { title: 'Bloom', variant: 'Crimson · Light', src: './rebound/wallpapers/WallpaperCrimsonLight.png', group: 'Bloom' },
+        { title: 'Bloom', variant: 'Crimson · Dark', src: './rebound/wallpapers/WallpaperCrimsonDark.png', group: 'Bloom' },
+        { title: 'Bloom', variant: 'Cyan · Light', src: './rebound/wallpapers/WallpaperCyanLight.png', group: 'Bloom' },
+        { title: 'Bloom', variant: 'Cyan · Dark', src: './rebound/wallpapers/WallpaperCyanDark.png', group: 'Bloom' },
+        { title: 'Bloom', variant: 'Blue · Light', src: './rebound/wallpapers/WallpaperLight.png', group: 'Bloom' },
+        { title: 'Bloom', variant: 'Blue · Dark', src: './rebound/wallpapers/WallpaperDark.png', group: 'Bloom' },
+        { title: 'Bloom', variant: 'Purple · Light', src: './rebound/wallpapers/WallpaperPurpleLight.png', group: 'Bloom' },
+        { title: 'Bloom', variant: 'Purple · Dark', src: './rebound/wallpapers/WallpaperPurpleDark.png', group: 'Bloom' },
+        { title: 'Reborn', variant: 'Light', src: './rebound/wallpapers/WallpaperRebornLight.png', group: 'Reborn' },
+        { title: 'Reborn', variant: 'Dark', src: './rebound/wallpapers/WallpaperRebornDark.png', group: 'Reborn' },
+        { title: 'Celebration', variant: 'Light', src: './rebound/wallpapers/WallpaperSphereLight.png', group: 'Celebration' },
+        { title: 'Celebration', variant: 'Dark', src: './rebound/wallpapers/WallpaperSphereDark.png', group: 'Celebration' },
+        { title: 'Celebration', variant: 'Community edition', src: './rebound/wallpapers/WallpaperSphereCommunity.png', group: 'Celebration' }
+    ];
+
+    let selectedWallpaper = -1;
+    $: currentWallpaper = selectedWallpaper >= 0 ? wallpapers[selectedWallpaper] : null;
+
+    function showWallpaper(index: number) {
+        selectedWallpaper = index;
+    }
+
+    function moveWallpaper(direction: number) {
+        if (selectedWallpaper < 0) return;
+        selectedWallpaper = (selectedWallpaper + direction + wallpapers.length) % wallpapers.length;
+    }
+
+    function closeWallpaper() {
+        selectedWallpaper = -1;
+    }
+
+    function handleGalleryKey(event: KeyboardEvent) {
+        if (selectedWallpaper < 0) return;
+        if (event.key === 'Escape') closeWallpaper();
+        if (event.key === 'ArrowLeft') moveWallpaper(-1);
+        if (event.key === 'ArrowRight') moveWallpaper(1);
+    }
+
+    // Set these to the published architecture-specific destinations before deployment.
+    // The existing download page remains the safe fallback until those URLs are confirmed.
+    const downloadTargets = {
+        store: '',
+        x64: 'https://ivirius.com/download/rebound/',
+        arm64: 'https://ivirius.com/download/rebound/'
+    };
+
+    function downloadImage(url: string) {
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = url.split('/').pop() ?? 'wallpaper.png';
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+    }
+
 </script>
 
-<!--Head-->
 <svelte:head>
-    <title>Ivirius Community - Rebound</title>
-    <meta name="description" content="Windows 11 modernization project. #bringwinuieverywhere" />
+    <title>Rebound — Ivirius Community</title>
+    <meta name="description" content="A Windows 11 modernization project bringing native WinUI experiences to more of the operating system." />
     <meta name="author" content="Ivirius Community" />
     <meta name="theme-color" content="#8d00d3" />
-
-    <meta property="og:title" content="Ivirius Community - Rebound" />
-    <meta property="og:description" content="Windows 11 modernization project. #bringwinuieverywhere" />
+    <meta property="og:title" content="Rebound — Ivirius Community" />
+    <meta property="og:description" content="Modern Windows experiences, built with WinUI." />
     <meta property="og:image" content="https://ivirius.com/rebound/wallpapers/WallpaperSphereDark.png" />
     <meta property="og:image:secure_url" content="https://ivirius.com/rebound/wallpapers/WallpaperSphereDark.png" />
-    <meta property="og:image:alt" content="Rebound" />
+    <meta property="og:image:alt" content="Rebound wallpaper" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1600" />
     <meta property="og:image:height" content="900" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://ivirius.com/" />
+    <meta property="og:url" content="https://ivirius.com/rebound" />
     <meta property="og:site_name" content="Ivirius Community" />
-
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://ivirius.com/rebound/wallpapers/WallpaperSphereDark.png" />
 </svelte:head>
 
-<div style="height: auto;" class="light-scene-header" id="light-scene-header" bind:this={lightSceneHeader}>
+<svelte:window onkeydown={handleGalleryKey} />
+
+<div class="light-scene-header" id="light-scene-header" bind:this={lightSceneHeader}>
     <img class="light-scene-background" src="./home-page/FluidTexturesHomePage.png" alt="" aria-hidden="true" />
     <canvas class="light-scene-canvas" aria-hidden="true"></canvas>
     <div class="light-scene-content">
-        <section style="
-    margin: 96px 32px; font-size: 24px;
-    text-align: center;">
-
-            <h1>Rebound</h1>
-        </section>
+        <section class="scene-title"><h1>Rebound</h1></section>
     </div>
 </div>
 
-<section class="rebound-intro">
+<main>
+    <section class="intro section-width" aria-labelledby="intro-title">
+        <div class="intro-copy">
+            <p class="section-kicker">Ivirius Community project</p>
+            <h2 id="intro-title">Modern Windows experiences.<br />Built, not skinned.</h2>
+            <p class="intro-lead">Rebound is a Windows 11 modernization project that replaces legacy and unmaintained applications with modern, native implementations built using WinUI and Fluent Design.</p>
+            <p>Our goal is a more consistent Windows experience: modern apps, useful customization, and thoughtful additions for everyday use—while keeping the system lightweight, native, and practical.</p>
+            <div class="intro-actions">
+                <Fluent.Button variant="accent" onclick={() => document.getElementById('downloads')?.scrollIntoView({ behavior: 'smooth' })}>Get Rebound</Fluent.Button>
+                <Fluent.Button onclick={() => window.open('https://github.com/IviriusCommunity/Rebound/', '_blank', 'noopener')}>View source</Fluent.Button>
+            </div>
+        </div>
+        <figure class="hub-preview">
+            <img src="/rebound/ReboundHubScreenshot.webp" alt="Rebound Hub application window" fetchpriority="high" />
+            <figcaption>Rebound Hub</figcaption>
+        </figure>
+    </section>
 
-    <p>
-        Rebound is a Windows 11 modernization project focused on bringing WinUI everywhere in the operating system by replacing legacy or unmaintained applications with modern, native implementations built using WinUI and Fluent Design.
-    </p>
+    <section class="comparison-section" aria-labelledby="comparison-title">
+        <div class="section-width section-heading">
+            <p class="section-kicker">See the difference</p>
+            <h2 id="comparison-title">A familiar tool, rebuilt for today.</h2>
+            <p>Move the divider to compare the original Control Panel with Rebound’s modern equivalent.</p>
+        </div>
+        <div class="comparison-wrap">
+            <div class="slider-container" bind:this={container} style="--before-width: {position}%">
+                <div class="after"><img src="./rebound/newControlPanel.png" alt="Rebound's modern Control Panel replacement" /></div>
+                <div class="before"><img src="./rebound/oldControlPanel.png" alt="The classic Windows Control Panel" /></div>
+                <span class="compare-label compare-label-before">Classic</span>
+                <span class="compare-label compare-label-after">Rebound</span>
+                <div class="slider" bind:this={slider} onpointerdown={startDrag} onpointermove={onDrag} onpointerup={stopDrag} onpointercancel={stopDrag} role="slider" aria-label="Control Panel comparison" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(position)} tabindex="0">
+                    <div class="slider-handle"><span></span></div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-    <p>
-        Our vision for Windows 11 is a consistent OS with modern apps everywhere, extended customization, and additional features for both convenience and control. We believe that consumers and power users alike deserve to have a consistent operating system, and we want to provide as much customizability and consistency as possible while keeping it fast, lightweight, native, safe, and easy to use for everyone.
-    </p>
-    <p>
-        Below you can see a comparison between Windows' old Control Panel app and Rebound's modernized equivalent. Not a concept; it's 100% real and fully functional!
-    </p>
-</section>
-<div style="margin: 0 32px;">
-    <div class="slider-container" bind:this={container} style="--before-width: {position}%;">
-        <div class="after">
-            <img src="./rebound/newControlPanel.png" />
+    <section class="downloads-section section-width" id="downloads" aria-labelledby="downloads-title">
+        <div class="section-heading">
+            <p class="section-kicker">Get started</p>
+            <h2 id="downloads-title">Get Rebound.</h2>
+            <p>Choose the package that matches how you want to install Rebound.</p>
         </div>
-        <div class="before">
-            <img src="./rebound/oldControlPanel.png" />
+        <div class="download-options">
+            <article class="download-option download-store">
+                <div><h3>Microsoft Store</h3><p>Get Rebound through Microsoft Store.</p></div>
+                {#if downloadTargets.store}
+                    <Fluent.Button variant="accent" onclick={() => window.open(downloadTargets.store, '_blank', 'noopener')}>Open Store</Fluent.Button>
+                {:else}
+                    <Fluent.Button disabled>Store link to be added</Fluent.Button>
+                {/if}
+            </article>
+            <article class="download-option">
+                <div><h3>x64 installer</h3><p>For standard Intel and AMD 64-bit Windows PCs.</p></div>
+                <Fluent.Button variant="accent" onclick={() => window.location.assign(downloadTargets.x64)}>Download x64</Fluent.Button>
+            </article>
+            <article class="download-option">
+                <div><h3>ARM64 installer</h3><p>For Windows devices powered by ARM processors.</p></div>
+                <Fluent.Button variant="accent" onclick={() => window.location.assign(downloadTargets.arm64)}>Download ARM64</Fluent.Button>
+            </article>
         </div>
-        <div class="slider" bind:this={slider} on:pointerdown={startDrag} on:pointermove={onDrag} on:pointerup={stopDrag} on:pointercancel={stopDrag} role="slider" aria-label="Comparison slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(position)} tabindex="0">
-            <div class="slider-handle"></div>
-        </div>
-    </div>
-</div>
+        <p class="download-note">Rebound is designed for Windows 11 and later. Read the <a href="/docs/rebound/getting-started">installation guide</a> before installing.</p>
+    </section>
 
-<div style="display: flex; justify-content: center; align-items: center;">
-    <div style="display: flex; margin: 50px auto 30px auto; gap: 8px;">
-        <Fluent.Button style="width: 120px;" onclick={()=>
-            (window.location.href = 'https://ivirius.com/download/rebound/')} variant="accent">Download
-        </Fluent.Button>
-        <Fluent.Button style="width: 120px;" onclick={()=>
-            (window.location.href = 'https://github.com/IviriusCommunity/Rebound/')}>Contribute
-        </Fluent.Button>
-    </div>
-</div>
+    <section class="details-section" aria-labelledby="details-title">
+        <div class="section-width">
+            <div class="section-heading">
+                <p class="section-kicker">Designed for Windows</p>
+                <h2 id="details-title">A rewrite, with a way back.</h2>
+                <p>Rebound focuses on replacing outdated experiences rather than simply changing their appearance.</p>
+            </div>
+            <div class="details-layout">
+                <article class="detail-item"><h3>Native WinUI</h3><p>Rebound apps are built with UWP or WinUI and follow Fluent Design conventions, including native Windows interaction patterns.</p></article>
+                <article class="detail-item"><h3>Standalone applications</h3><p>Replacements are built as individual applications instead of restyling existing programs through their drawing APIs.</p></article>
+                <article class="detail-item"><h3>Fallbacks included</h3><p>When you need the original experience, Rebound provides a way to open the legacy app from the replacement.</p></article>
+                <article class="detail-item"><h3>Open source</h3><p>Rebound is free and open source. Some third-party applications featured by the project may have separate terms.</p></article>
+            </div>
+            <p class="technical-note">Rebound uses system integration techniques, including hooks and redirections, to connect its replacements with Windows. As with any system-level modification, review the project documentation and compatibility notes before installing. Rebound does not support Windows 10 or debloated Windows installations.</p>
+        </div>
+    </section>
 
-<div class="cards-container" style="margin-top: 20px;">
-    <div class="card" style="height: 200px;">
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">Safe, reliable</h2>
-                <p class="card-description">
-                    Rebound does not modify system files. Instead, it uses API hooking via DLL injection to change the behavior of specific apps and actions across the OS. All the hooks have proper fallbacks and are built to last for as long as you need to use your computer. These hooks are reverted as soon as the Rebound Service Host dies to ensure there are no traces left that could cause instability.
-                </p>
-            </div>
+    <section class="wallpapers-section section-width" aria-labelledby="wallpapers-title">
+        <div class="section-heading wallpaper-heading">
+            <p class="section-kicker">Made by the community</p>
+            <h2 id="wallpapers-title">Wallpapers.</h2>
+            <p>A collection of Rebound artwork, made by hand. Select an image to preview it, or use its download action to save the original.</p>
         </div>
-    </div>
-    <div class="card" style="height: 200px;">
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">A proper rewrite</h2>
-                <p class="card-description">
-                    Instead of modifying the UI of existing programs, Rebound apps are built from scratch as individual and standalone. We prefer this method over restyling existing app as it is more stable and reliable than hooking into Win32 drawing APIs.
-                </p>
-            </div>
+        <div class="wallpaper-gallery">
+            {#each wallpapers as wallpaper, i}
+                <article class="wallpaper-item">
+                    <button class="wallpaper-preview" type="button" onclick={() => showWallpaper(i)} aria-label={'Preview ' + wallpaper.title + ' ' + wallpaper.variant}>
+                        <img src={wallpaper.src} alt={wallpaper.title + ' — ' + wallpaper.variant} loading="lazy" />
+                    </button>
+                    <div class="wallpaper-caption">
+                        <div><h3>{wallpaper.title}</h3><p>{wallpaper.variant}</p></div>
+                        <Fluent.Button onclick={() => downloadImage(wallpaper.src)}>Download</Fluent.Button>
+                    </div>
+                </article>
+            {/each}
         </div>
-    </div>
-    <div class="card" style="height: 200px;">
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">100% WinUI</h2>
-                <p class="card-description">
-                    All Rebound apps are built with either UWP or WinUI and are engineered to follow Fluent Design guidelines closely. Additionally, Rebound apps come with experimental system composition support, which can lower resource usage and ensures better visuals. Note that some Windows builds do not support system composition for WinUI, and Rebound apps won't open with this flag enabled on these versions.
-                </p>
-            </div>
-        </div>
-    </div>
-    <div class="card" style="height: 200px;">
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">Failsafes (just in case)</h2>
-                <p class="card-description">
-                    If you really need the legacy version of an app that Rebound replaced but you don't want to turn the mod off, press the pizza button and the legacy app will be opened. This is a failsafe in case Rebound hits a wall in terms of functionality.
-                </p>
-            </div>
-        </div>
-    </div>
-    <div class="card" style="height: 200px;">
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">Exclusive to Windows 11 and above</h2>
-                <p class="card-description">
-                    To ensure the best experience for you and to avoid a maintenance burden, Rebound is only built to work on Windows 11 and future versions. We do not offer support for Rebound on Windows 10 machines.
-                </p>
-            </div>
-        </div>
-    </div>
-    <div class="card" style="height: 200px;">
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">Free and Open Source</h2>
-                <p class="card-description">
-                    This project is 100% free and open source, available on GitHub. Note that some featured apps may not be free or open source, please consult with 3rd party app providers.
-                </p>
-            </div>
-        </div>
-    </div>
+    </section>
 
-    <!-- Add more cards as needed -->
-</div>
+    <section class="community-section" aria-labelledby="community-title">
+        <div class="section-width community-inner">
+            <div class="community-copy">
+                <p class="section-kicker">Built in the open</p>
+                <h2 id="community-title">Built by the community.</h2>
+                <p>Rebound grows through people who build, test, document, and share feedback. Contributions of all sizes help move the project forward.</p>
+                <Fluent.Button variant="accent" onclick={() => window.open('https://github.com/IviriusCommunity/Rebound/', '_blank', 'noopener')}>Contribute on GitHub</Fluent.Button>
+            </div>
+            <div class="contributors" aria-label="Rebound contributors">
+                {#each contributors as contributor (contributor.id)}
+                    <a class="contributor" href={contributor.html_url} target="_blank" rel="noopener noreferrer" title={contributor.login}>
+                        <img src={contributor.avatar_url} alt="" loading="lazy" />
+                        <span>{contributor.login}</span>
+                        <small>{contributor.contributions} contributions</small>
+                    </a>
+                {/each}
+            </div>
+        </div>
+    </section>
+</main>
 
-<h1 style="text-align: center; padding: 0 24px; font-size: 40px; margin-top: 30px;">
-    Built by the community
-</h1>
-<p style="display: flex; justify-content: center; text-align: center; font-size: 16px; margin: 0 25px 30px 25px;">
-    Want your GitHub profile to show up here? Contribute to Rebound!
-</p>
+{#if currentWallpaper}
+    <div class="wallpaper-lightbox" role="dialog" aria-modal="true" aria-label="Wallpaper preview" onclick={(event) => { if (event.target === event.currentTarget) closeWallpaper(); }}>
+        <div class="lightbox-content">
+            <div class="lightbox-toolbar">
+                <div><strong>{currentWallpaper.title}</strong><span>{currentWallpaper.variant}</span></div>
+                <Fluent.Button onclick={closeWallpaper}>Close</Fluent.Button>
+            </div>
+            <img class="lightbox-image" src={currentWallpaper.src} alt={currentWallpaper.title + ' — ' + currentWallpaper.variant} />
+            <div class="lightbox-controls">
+                <Fluent.Button onclick={() => moveWallpaper(-1)}>Previous</Fluent.Button>
+                <Fluent.Button variant="accent" onclick={() => downloadImage(currentWallpaper.src)}>Download wallpaper</Fluent.Button>
+                <Fluent.Button onclick={() => moveWallpaper(1)}>Next</Fluent.Button>
+            </div>
+        </div>
+    </div>
+{/if}
 
-<div id="contributors-panel-wrapper">
-    <div id="contributors-panel" style="display: flex; gap: 8px; flex-wrap: wrap; padding: 20px; max-width: 1800px;">
-        {#each contributors as contributor (contributor.id)}
-        <!-- Data Template -->
-        <div class="contributor">
-            <img class="contributor-avatar" src={contributor.avatar_url} alt={contributor.login} />
-            <div>
-                <div class="contributor-name">{contributor.login}</div>
-                <div class="contributor-contributions">Contributions: {contributor.contributions}</div>
-            </div>
-        </div>
-        {/each}
-    </div>
-</div>
-
-<h1 style="text-align: center; padding: 0 24px; font-size: 40px; margin-top: 30px;">
-    Wallpapers
-</h1>
-<p style="display: flex; justify-content: center; text-align: center; font-size: 16px; margin: 0 25px 30px 25px;">
-    Enjoy this collection of wallpapers we made for you, designed entirely by hand, without the use of generative artificial intelligence.
-</p>
-<div class="cards-container" style="margin-top: 20px;">
-    <div class="card" style="height: 360px;">
-        <img src="./rebound/wallpapers/WallpaperCrimsonLight.png" alt="Card Image" class="card-image" />
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">Bloom - Crimson (Light)</h2>
-            </div>
-            <div class="card-footer">
-                <Fluent.Button variant="accent" style="width: 120px;" onclick={()=> downloadImage('./rebound/wallpapers/WallpaperCrimsonLight.png')}>Download</Fluent.Button>
-            </div>
-        </div>
-    </div>
-    <div class="card" style="height: 360px;">
-        <img src="./rebound/wallpapers/WallpaperCrimsonDark.png" alt="Card Image" class="card-image" />
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">Bloom - Crimson (Dark)</h2>
-            </div>
-            <div class="card-footer">
-                <Fluent.Button variant="accent" style="width: 120px;" onclick={()=> downloadImage('./rebound/wallpapers/WallpaperCrimsonDark.png')}>Download</Fluent.Button>
-            </div>
-        </div>
-    </div>
-    <div class="card" style="height: 360px;">
-        <img src="./rebound/wallpapers/WallpaperCyanLight.png" alt="Card Image" class="card-image" />
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">Bloom - Cyan (Light)</h2>
-            </div>
-            <div class="card-footer">
-                <Fluent.Button variant="accent" style="width: 120px;" onclick={()=> downloadImage('./rebound/wallpapers/WallpaperCyanLight.png')}>Download</Fluent.Button>
-            </div>
-        </div>
-    </div>
-    <div class="card" style="height: 360px;">
-        <img src="./rebound/wallpapers/WallpaperCyanDark.png" alt="Card Image" class="card-image" />
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">Bloom - Cyan (Dark)</h2>
-            </div>
-            <div class="card-footer">
-                <Fluent.Button variant="accent" style="width: 120px;" onclick={()=> downloadImage('./rebound/wallpapers/WallpaperCyanDark.png')}>Download</Fluent.Button>
-            </div>
-        </div>
-    </div>
-    <div class="card" style="height: 360px;">
-        <img src="./rebound/wallpapers/WallpaperLight.png" alt="Card Image" class="card-image" />
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">Bloom - Blue (Light)</h2>
-            </div>
-            <div class="card-footer">
-                <Fluent.Button variant="accent" style="width: 120px;" onclick={()=> downloadImage('./rebound/wallpapers/WallpaperLight.png')}>Download</Fluent.Button>
-            </div>
-        </div>
-    </div>
-    <div class="card" style="height: 360px;">
-        <img src="./rebound/wallpapers/WallpaperDark.png" alt="Card Image" class="card-image" />
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">Bloom - Blue (Dark)</h2>
-            </div>
-            <div class="card-footer">
-                <Fluent.Button variant="accent" style="width: 120px;" onclick={()=> downloadImage('./rebound/wallpapers/WallpaperDark.png')}>Download</Fluent.Button>
-            </div>
-        </div>
-    </div>
-    <div class="card" style="height: 360px;">
-        <img src="./rebound/wallpapers/WallpaperPurpleLight.png" alt="Card Image" class="card-image" />
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">Bloom - Purple (Light)</h2>
-            </div>
-            <div class="card-footer">
-                <Fluent.Button variant="accent" style="width: 120px;" onclick={()=> downloadImage('./rebound/wallpapers/WallpaperPurpleLight.png')}>Download</Fluent.Button>
-            </div>
-        </div>
-    </div>
-    <div class="card" style="height: 360px;">
-        <img src="./rebound/wallpapers/WallpaperPurpleDark.png" alt="Card Image" class="card-image" />
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">Bloom - Purple (Dark)</h2>
-            </div>
-            <div class="card-footer">
-                <Fluent.Button variant="accent" style="width: 120px;" onclick={()=> downloadImage('./rebound/wallpapers/WallpaperPurpleDark.png')}>Download</Fluent.Button>
-            </div>
-        </div>
-    </div>
-    <div class="card" style="height: 360px;">
-        <img src="./rebound/wallpapers/WallpaperRebornLight.png" alt="Card Image" class="card-image" />
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">Reborn (Light)</h2>
-            </div>
-            <div class="card-footer">
-                <Fluent.Button variant="accent" style="width: 120px;" onclick={()=> downloadImage('./rebound/wallpapers/WallpaperRebornLight.png')}>Download</Fluent.Button>
-            </div>
-        </div>
-    </div>
-    <div class="card" style="height: 360px;">
-        <img src="./rebound/wallpapers/WallpaperRebornDark.png" alt="Card Image" class="card-image" />
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">Reborn (Dark)</h2>
-            </div>
-            <div class="card-footer">
-                <Fluent.Button variant="accent" style="width: 120px;" onclick={()=> downloadImage('./rebound/wallpapers/WallpaperRebornDark.png')}>Download</Fluent.Button>
-            </div>
-        </div>
-    </div>
-    <div class="card" style="height: 360px;">
-        <img src="./rebound/wallpapers/WallpaperSphereLight.png" alt="Card Image" class="card-image" />
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">v0.0.11 Celebration (Light)</h2>
-            </div>
-            <div class="card-footer">
-                <Fluent.Button variant="accent" style="width: 120px;" onclick={()=> downloadImage('./rebound/wallpapers/WallpaperSphereLight.png')}>Download</Fluent.Button>
-            </div>
-        </div>
-    </div>
-    <div class="card" style="height: 360px;">
-        <img src="./rebound/wallpapers/WallpaperSphereDark.png" alt="Card Image" class="card-image" />
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">v0.0.11 Celebration (Dark)</h2>
-            </div>
-            <div class="card-footer">
-                <Fluent.Button variant="accent" style="width: 120px;" onclick={()=> downloadImage('./rebound/wallpapers/WallpaperSphereDark.png')}>Download</Fluent.Button>
-            </div>
-        </div>
-    </div>
-    <div class="card" style="height: 360px;">
-        <img src="./rebound/wallpapers/WallpaperSphereCommunity.png" alt="Card Image" class="card-image" />
-        <div class="card-content">
-            <div>
-                <h2 class="card-title">v0.0.11 Celebration (Community Edition)</h2>
-            </div>
-            <div class="card-footer">
-                <Fluent.Button variant="accent" style="width: 120px;" onclick={()=> downloadImage('./rebound/wallpapers/WallpaperSphereCommunity.png')}>Download</Fluent.Button>
-            </div>
-        </div>
-    </div>
-</div>
 <style>
-    * {
-    		box-sizing: border-box;
-    	}
-    	.slider-container {
-        position: relative;
-        width: 100%;
-        max-width: 1000px;
-        aspect-ratio: 16 / 9;
-        border-radius: 8px;
-        border: 1px solid var(--fds-divider-stroke-default);
-        user-select: none;
-        overflow: hidden;
-        margin: 50px auto 0;
-        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+    :global(*) { box-sizing: border-box; }
+    :global(html) { scroll-behavior: smooth; }
+    :global(body) { margin: 0; }
+    main { overflow: clip; }
+    .section-width { width: min(1200px, calc(100% - 64px)); margin-inline: auto; }
+    .light-scene-header { touch-action: pan-y; --scene-accent-color: var(--system-accent-color, #b18ffa); position: relative; isolation: isolate; overflow: hidden; width: 100%; min-height: 180px; }
+    .light-scene-content { position: relative; z-index: 1; }
+    .light-scene-canvas { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+    .light-scene-background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(12px); transform: scale(1.05); z-index: -2; }
+    .light-scene-header::before { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.75); z-index: -1; }
+    .scene-title { margin: 0; padding: 66px 24px; text-align: center; }
+    .scene-title h1 { margin: 0; font-size: clamp(42px, 7vw, 72px); font-weight: 650; letter-spacing: -.045em; color: white; }
+    .intro { display: grid; grid-template-columns: minmax(0, .9fr) minmax(420px, 1.1fr); align-items: center; gap: clamp(40px, 7vw, 100px); padding-block: 104px 112px; }
+    .section-kicker { margin: 0 0 14px; color: var(--system-accent-color, var(--fds-text-primary)); font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+    .intro h2, .section-heading h2, .community-copy h2 { margin: 0; font-size: clamp(32px, 4vw, 48px); line-height: 1.08; letter-spacing: -.04em; font-weight: 650; }
+    .intro-copy > p:not(.section-kicker) { max-width: 560px; line-height: 1.65; color: var(--fds-text-secondary); }
+    .intro-copy .intro-lead { margin-top: 24px; font-size: 18px; color: var(--fds-text-primary) !important; }
+    .intro-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hub-preview { margin: 0; min-width: 0; }
+    .hub-preview img { display: block; width: 100%; height: auto; object-fit: contain; }
+    .hub-preview figcaption { margin-top: 12px; color: var(--fds-text-secondary); font-size: 13px; text-align: right; }
+    .comparison-section { padding: 88px 0 104px; background: var(--fds-subtle-fill-secondary, var(--fds-layer-background)); }
+    .section-heading { max-width: 760px; margin: 0 auto 38px; text-align: center; }
+    .section-heading > p:last-child { margin: 16px auto 0; max-width: 620px; line-height: 1.6; color: var(--fds-text-secondary); }
+    .comparison-wrap { width: min(1080px, calc(100% - 64px)); margin: 0 auto; }
+    .slider-container { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--fds-card-background-default); user-select: none; touch-action: pan-y; }
+    .slider-container img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+    .after, .before { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; }
+    .after { background: var(--fds-card-background-default); }
+    .before { width: var(--before-width); overflow: hidden; background: #fff; border-right: 1px solid rgba(255,255,255,.9); }
+    .before img { width: calc(100vw - 64px); max-width: 1080px; }
+    .slider { position: absolute; inset: 0; cursor: ew-resize; outline: none; }
+    .slider:focus-visible .slider-handle { outline: 3px solid var(--system-accent-color); outline-offset: 3px; }
+    .slider-handle { position: absolute; top: 0; bottom: 0; left: var(--before-width); width: 2px; background: white; transform: translateX(-1px); display: flex; align-items: center; justify-content: center; }
+    .slider-handle span { width: 42px; height: 42px; border-radius: 50%; background: white; box-shadow: 0 1px 8px #0005; position: relative; }
+    .slider-handle span::before, .slider-handle span::after { content: ''; position: absolute; top: 14px; width: 8px; height: 8px; border-top: 2px solid #444; border-right: 2px solid #444; }
+    .slider-handle span::before { left: 10px; transform: rotate(-135deg); }
+    .slider-handle span::after { right: 10px; transform: rotate(45deg); }
+    .compare-label { position: absolute; z-index: 1; top: 16px; padding: 7px 11px; background: rgba(0,0,0,.66); color: white; font-size: 12px; pointer-events: none; }
+    .compare-label-before { left: 16px; } .compare-label-after { right: 16px; }
+    .downloads-section { padding-block: 104px 110px; }
+    .download-options { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--fds-divider-stroke-default); }
+    .download-option { min-height: 220px; padding: 28px 24px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 28px; }
+    .download-option + .download-option { border-left: 1px solid var(--fds-divider-stroke-default); }
+    .download-option h3, .detail-item h3, .wallpaper-caption h3 { margin: 0; font-size: 19px; font-weight: 600; }
+    .download-option p { margin: 10px 0 0; color: var(--fds-text-secondary); line-height: 1.5; font-size: 14px; }
+    .download-note { margin: 18px 0 0; color: var(--fds-text-secondary); font-size: 13px; }
+    .download-note a { color: var(--fds-text-primary); }
+    .details-section { padding: 100px 0; background: var(--fds-subtle-fill-secondary, var(--fds-layer-background)); }
+    .details-layout { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 72px; }
+    .detail-item { padding: 26px 0 28px; border-top: 1px solid var(--fds-divider-stroke-default); }
+    .detail-item p { margin: 10px 0 0; max-width: 520px; color: var(--fds-text-secondary); line-height: 1.65; }
+    .technical-note { max-width: 850px; margin: 32px 0 0; padding-top: 20px; border-top: 1px solid var(--fds-divider-stroke-default); color: var(--fds-text-secondary); font-size: 13px; line-height: 1.6; }
+    .wallpapers-section { padding-block: 110px 120px; }
+    .wallpaper-heading { margin-bottom: 48px; }
+    .wallpaper-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 22px; }
+    .wallpaper-item { min-width: 0; }
+    .wallpaper-preview { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; overflow: hidden; }
+    .wallpaper-preview img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform 180ms ease; }
+    .wallpaper-preview:hover img { transform: scale(1.025); }
+    .wallpaper-preview:focus-visible { outline: 2px solid var(--system-accent-color); outline-offset: 4px; }
+    .wallpaper-caption { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 13px; }
+    .wallpaper-caption h3 { font-size: 15px; }
+    .wallpaper-caption p { margin: 4px 0 0; color: var(--fds-text-secondary); font-size: 13px; }
+    .community-section { padding: 92px 0; background: var(--fds-subtle-fill-secondary, var(--fds-layer-background)); }
+    .community-inner { display: grid; grid-template-columns: minmax(260px, .75fr) minmax(0, 1.25fr); gap: 64px; align-items: start; }
+    .community-copy > p:not(.section-kicker) { max-width: 420px; margin: 18px 0 24px; line-height: 1.6; color: var(--fds-text-secondary); }
+    .contributors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .contributor { min-width: 0; display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; column-gap: 12px; padding: 12px; text-decoration: none; color: var(--fds-text-primary); background: var(--fds-card-background-default); }
+    .contributor img { grid-row: span 2; width: 40px; height: 40px; border-radius: 50%; }
+    .contributor span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+    .contributor small { color: var(--fds-text-secondary); font-size: 11px; }
+    .contributor:hover span { text-decoration: underline; }
+    .wallpaper-lightbox { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.88); }
+    .lightbox-content { width: min(1200px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 14px; }
+    .lightbox-toolbar, .lightbox-controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: white; }
+    .lightbox-toolbar > div { display: flex; flex-direction: column; gap: 3px; }
+    .lightbox-toolbar span { color: #ccc; font-size: 13px; }
+    .lightbox-image { display: block; width: 100%; max-height: calc(100vh - 180px); object-fit: contain; }
+    @media (max-width: 800px) {
+        .section-width { width: min(100% - 40px, 640px); }
+        .intro { grid-template-columns: 1fr; padding-block: 72px; gap: 42px; }
+        .hub-preview { max-width: 640px; }
+        .comparison-section, .details-section { padding-block: 72px; }
+        .comparison-wrap { width: calc(100% - 40px); }
+        .download-options { grid-template-columns: 1fr; }
+        .download-option { min-height: 0; padding: 24px 4px; flex-direction: row; align-items: center; }
+        .download-option + .download-option { border-left: 0; border-top: 1px solid var(--fds-divider-stroke-default); }
+        .details-layout { column-gap: 32px; }
+        .wallpaper-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .community-inner { grid-template-columns: 1fr; gap: 38px; }
     }
-
-    .slider-container img {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        display: block;
-    }
-    	.after {
-    		position: absolute;
-    		inset: 0;
-    		background: var(--fds-card-background-default); /* Red */
-    		display: flex;
-    		justify-content: center;
-    		align-items: center;
-    		font-size: 24px;
-    		flex-direction: column;
-    		z-index: 0; /* Behind everything */
-    	}
-    	.before {
-    		position: absolute;
-    		inset: 0;
-    		background: #ffffff; /* Green */
-    		display: flex;
-    		justify-content: center;
-    		align-items: center;
-    		color: white;
-    		flex-direction: column;
-    		font-size: 24px;
-    		z-index: 1; /* Above the 'After' div */
-
-    		/* The magic! This clips "Before" instead of resizing it */
-        clip-path: inset(0 calc(100% - var(--before-width)) 0 0);
-        pointer-events: none;
-    	}
-    .slider {
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: var(--before-width);
-    		background: var(--fds-solid-background-base);
-        width: 12px;
-
-        transform: translateX(-50%);
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        cursor: ew-resize;
-        touch-action: none;
-        user-select: none;
-
-        z-index: 2;
-    }
-
-    .slider-handle {
-        width: 4px;
-        height: 24px;
-
-        border-radius: 2px;
-
-        background: var(--fds-control-strong-fill-default);
-    }
-
-    	/* Classic Win32 Button */
-    	.win32-button {
-    		font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    		font-size: 12px;
-    		padding: 3px 6px;
-    		width: 80px;
-    		border: 1px solid #d0d0d0;
-    		border-radius: 4px;
-    		background: #fdfdfd;
-    		color: black;
-    		text-shadow: 0px 1px 0px white;
-    		cursor: pointer;
-    		outline: none;
-    		transition: all 0.1s ease-in-out;
-    	}
-
-    	/* Hover state */
-    	.win32-button:hover {
-    		background: #e0eef9;
-    		border: 1px solid #0078d4;
-    	}
-
-    	/* Active (pressed) state */
-    	.win32-button:active {
-    		border-color: #005499;
-    		background: #cce4f7;
-    	}
-
-    	/* Disabled state */
-    	.win32-button:disabled {
-    		color: #888;
-    		background: #e0e0e0;
-    		border-color: #c0c0c0;
-    		box-shadow: none;
-    		cursor: default;
-    	}
-    	/* Classic Win32 Button */
-    	.win32-selected-button {
-    		font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    		font-size: 12px;
-    		padding: 3px 6px;
-    		width: 80px;
-    		border: 1px solid #0078d4;
-    		border-radius: 4px;
-    		background: #fdfdfd;
-    		color: black;
-    		text-shadow: 0px 1px 0px white;
-    		cursor: pointer;
-    		outline: none;
-    		transition: all 0.1s ease-in-out;
-    	}
-
-    	/* Hover state */
-    	.win32-selected-button:hover {
-    		background: #e0eef9;
-    		border: 1px solid #0078d4;
-    	}
-
-    	/* Active (pressed) state */
-    	.win32-selected-button:active {
-    		border-color: #005499;
-    		background: #cce4f7;
-    	}
-
-    	/* Disabled state */
-    	.win32-selected-button:disabled {
-    		color: #888;
-    		background: #e0e0e0;
-    		border-color: #c0c0c0;
-    		box-shadow: none;
-    		cursor: default;
-    	}
-
-    	.input-container {
-    		position: relative;
-    		display: flex;
-    	}
-
-    	input[type='text'] {
-    		width: 100%;
-    		padding-right: 30px; /* Give space for the chevron */
-    	}
-
-    	.chevron {
-    		position: absolute;
-    		top: 50%;
-    		right: -6px; /* Position the chevron 10px from the right */
-    		transform: translateY(-50%); /* Vertically center the chevron */
-    		font-size: 18px; /* Chevron size */
-    		color: #888; /* Chevron color */
-    	}
-
-            	/* Cards Container Layout */
-            	.cards-container {
-            		display: flex;
-            		flex-wrap: wrap;
-            		gap: 16px;
-            		justify-content: center;
-            		align-items: center;
-            		padding: 20px;
-            	}
-
-            	/* Individual Card Styles */
-            	.card {
-            		width: 500px;
-            		height: 480px;
-            		display: flex;
-            		flex-direction: column;
-            		border-radius: 8px;
-            		border: 1px solid var(--fds-card-stroke-default);
-            		box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            		overflow: hidden;
-            		background: var(--fds-control-fill-default);
-            		transition: transform 0.3s ease;
-            	}
-            	.card:hover {
-            		transform: scale(1.02);
-            	}
-            	.card-image {
-            		width: 100%;
-            		height: 240px;
-            		object-fit: cover;
-            		border-radius: 0px;
-            	}
-
-            	.card-content {
-            		flex: 1;
-            		padding: 16px;
-            		display: flex;
-            		flex-direction: column;
-            		justify-content: space-between;
-            	}
-
-            	.card-title {
-            		margin-top: -4px;
-            		font-size: 1.5em;
-            		font-weight: bold;
-            	}
-
-            	.card-description {
-            		flex-grow: 1;
-            		margin: 10px 0;
-            		font-size: small;
-            	}
-
-            	.card-footer {
-            		background: var(--fds-control-fill-disabled);
-            		margin: -16px;
-            		padding: 16px;
-            		gap: 8px;
-            		display: flex;
-            		justify-content: flex-end;
-            		align-items: center;
-            	}
-
-    	#contributors-panel-wrapper {
-    		display: flex;
-    		justify-content: center; /* Horizontally center the content */
-    		align-items: center; /* Vertically center the content */
-    		width: 100%; /* Take up the full width of the viewport */
-    	}
-
-    	#contributors-panel {
-    		display: flex;
-    		gap: 8px;
-    		flex-wrap: wrap;
-    		padding: 20px;
-    		justify-content: center; /* Center items horizontally within the panel */
-    	}
-
-    .contributor {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        width: min(200px, 100%);
-        text-align: left;
-        border: 1px solid var(--fds-card-stroke-default);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        padding: 12px;
-        border-radius: 4px;
-        background-color: var(--fds-control-fill-default);
-        gap: 8px;
-    }
-
-    .contributor-avatar {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        flex-shrink: 0;
-    }
-
-    .contributor-name {
-        font-size: 14px;
-        margin-top: 0;
-    }
-
-    .contributor-contributions {
-        font-size: 10px;
-        margin-top: 4px;
-        opacity: 0.8;
-    }
-
-    @media (max-width: 700px) {
-        .cards-container .card {
-            height: auto !important;
-        }
-
-        .cards-container .card-title {
-            margin-bottom: 32px;
-        }
-    }
-
     @media (max-width: 520px) {
-        #contributors-panel {
-            width: 100%;
-        }
-
-        .contributor {
-            width: 100%;
-        }
+        .scene-title { padding-block: 54px; }
+        .intro h2, .section-heading h2, .community-copy h2 { font-size: 34px; }
+        .details-layout { grid-template-columns: 1fr; }
+        .wallpaper-gallery { grid-template-columns: 1fr; gap: 26px; }
+        .wallpaper-caption { align-items: flex-end; }
+        .contributors { grid-template-columns: 1fr; }
+        .download-option { align-items: flex-start; flex-direction: column; }
+        .lightbox-controls { flex-wrap: wrap; justify-content: center; }
+        .wallpaper-lightbox { padding: 14px; }
     }
-
-    	.rebound-intro {
-        max-width: 1000px;
-        padding-inline: 24px;
-        margin-inline: auto;
-    }
-
-    .rebound-intro h1 {
-        font-size: 40px;
-        font-weight: 800;
-        margin: 48px 0 16px;
-        text-align: center;
-    }
-
-    .rebound-intro p {
-        font-size: 16px;
-        line-height: 1.5;
-        margin: 32px 0 0;
-    }
-    .light-scene-header {
-        touch-action: pan-y;
-        --scene-accent-color: var(--system-accent-color, #b18ffa);
-
-        position: relative;
-        isolation: isolate;
-        overflow: hidden;
-        width: 100%;
-        min-height: 180px;
-    }
-
-    .light-scene-content {
-        position: relative;
-        z-index: 1;
-    }
-
-    .light-scene-canvas {
-        position: absolute;
-        inset: 0;
-        z-index: 2;
-        width: 100%;
-        height: 100%;
-        pointer-events: none;
-    }
-
-    .light-scene-background {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        filter: blur(12px);
-        transform: scale(1.05);
-        z-index: -2;
-    }
-
-    .light-scene-header::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.75);
-        z-index: -1;
+    @media (prefers-reduced-motion: reduce) {
+        :global(html) { scroll-behavior: auto; }
+        .wallpaper-preview img { transition: none; }
     }
 </style>

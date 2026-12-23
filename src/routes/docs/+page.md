@@ -11,7 +11,7 @@
 
 *Grow together, develop for the people.*
 
-<div style="height:1px; margin:48px 16px; background: var(--fds-divider-stroke-default)"/>
+---
 
 We're a community of WinUI developers, designers, and Fluent Design fans, working to bring you the best with modern Windows. Since 2020, we've been building native WinUI applications such as Ivirius Text Editor and the Rebound metamod.
 
@@ -57,12 +57,5 @@ In this section, you can find documentation about us, our products, motivations,
     flex-direction: column;
     gap: 8px;
   }
-
-  a {
-    color: var(--fds-accent-default);         /* Text color */
-    text-decoration: none;  /* Removes underline */
-    font-size: 16px;        /* Font size */
-    font-family: Arial, sans-serif;  /* Font family */
-}
 
 </style>
