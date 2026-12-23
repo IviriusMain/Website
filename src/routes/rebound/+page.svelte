@@ -1,710 +1,709 @@
 <script lang="ts">
-//Imports
-    	import * as Fluent from 'fluent-svelte';
-    	import 'fluent-svelte/theme.css';
+    //Imports
+        	import * as Fluent from 'fluent-svelte';
+        	import 'fluent-svelte/theme.css';
 
-let position = 50;
+    let position = 50;
 
-let container: HTMLDivElement;
-let slider: HTMLDivElement;
-let lightSceneHeader: HTMLDivElement;
+    let container: HTMLDivElement;
+    let slider: HTMLDivElement;
+    let lightSceneHeader: HTMLDivElement;
 
-function updatePosition(event: PointerEvent) {
-    const rect = container.getBoundingClientRect();
+    function updatePosition(event: PointerEvent) {
+        const rect = container.getBoundingClientRect();
 
-    const percent =
-        ((event.clientX - rect.left) / rect.width) * 100;
+        const percent =
+            ((event.clientX - rect.left) / rect.width) * 100;
 
-    position = Math.max(0, Math.min(100, percent));
-}
+        position = Math.max(0, Math.min(100, percent));
+    }
 
-function startDrag(event: PointerEvent) {
-    event.preventDefault();
+    function startDrag(event: PointerEvent) {
+        event.preventDefault();
 
-    slider.setPointerCapture(event.pointerId);
+        slider.setPointerCapture(event.pointerId);
 
-    updatePosition(event);
-}
+        updatePosition(event);
+    }
 
-function onDrag(event: PointerEvent) {
-    if (!slider.hasPointerCapture(event.pointerId))
-        return;
+    function onDrag(event: PointerEvent) {
+        if (!slider.hasPointerCapture(event.pointerId))
+            return;
 
-    updatePosition(event);
-}
+        updatePosition(event);
+    }
 
-function stopDrag(event: PointerEvent) {
-    if (slider.hasPointerCapture(event.pointerId))
-        slider.releasePointerCapture(event.pointerId);
-}
+    function stopDrag(event: PointerEvent) {
+        if (slider.hasPointerCapture(event.pointerId))
+            slider.releasePointerCapture(event.pointerId);
+    }
 
-    	import { onMount } from 'svelte';
+        	import { onMount } from 'svelte';
 
-    	let contributors = [];
+        	let contributors = [];
 
-    	// Fetch contributor data when the component mounts
-    	onMount(async () => {
-    		const repoOwner = 'IviriusCommunity'; // GitHub username
-    		const repoName = 'Rebound'; // GitHub repository name
-    		const apiUrl = `https://api.github.com/repos/${repoOwner}/${repoName}/contributors`;
+        	// Fetch contributor data when the component mounts
+        	onMount(async () => {
+        		const repoOwner = 'IviriusCommunity'; // GitHub username
+        		const repoName = 'Rebound'; // GitHub repository name
+        		const apiUrl = `https://api.github.com/repos/${repoOwner}/${repoName}/contributors`;
 
-    		try {
-    			const response = await fetch(apiUrl);
-    			contributors = await response.json();
-    		} catch (error) {
-    			console.error('Error fetching contributors:', error);
-    		}
-    	});
+        		try {
+        			const response = await fetch(apiUrl);
+        			contributors = await response.json();
+        		} catch (error) {
+        			console.error('Error fetching contributors:', error);
+        		}
+        	});
 
-    	type BeamLayer = {
-        height: number;
-        stops: [number, number][];
-        shimmerSeconds: number;
-    };
+        	type BeamLayer = {
+            height: number;
+            stops: [number, number][];
+            shimmerSeconds: number;
+        };
 
-    type FlareGhost = {
-        t: number;
-        size: number;
-        ring: boolean;
-        alpha: number;
-    };
+        type FlareGhost = {
+            t: number;
+            size: number;
+            ring: boolean;
+            alpha: number;
+        };
 
-    const BEAM_LAYERS: BeamLayer[] = [
-        {
-            height: 32,
-            stops: [
-                [0, 190],
-                [0.3, 125],
-                [0.6, 55],
-                [0.85, 14],
-                [1, 0],
-            ],
-            shimmerSeconds: 1.6,
-        },
-    ];
+        const BEAM_LAYERS: BeamLayer[] = [
+            {
+                height: 32,
+                stops: [
+                    [0, 190],
+                    [0.3, 125],
+                    [0.6, 55],
+                    [0.85, 14],
+                    [1, 0],
+                ],
+                shimmerSeconds: 1.6,
+            },
+        ];
 
-    const FLARE_GHOSTS: FlareGhost[] = [
-        { t: -0.67, size: 24, ring: false, alpha: 87 },
-        { t: -0.30, size: 70, ring: true, alpha: 42 },
-        { t: 0.18, size: 34, ring: false, alpha: 70 },
-        { t: 0.40, size: 90, ring: true, alpha: 30 },
-        { t: 0.62, size: 22, ring: false, alpha: 95 },
-        { t: 0.90, size: 64, ring: false, alpha: 42 },
-        { t: 1.30, size: 140, ring: true, alpha: 24 },
-        { t: 1.75, size: 46, ring: false, alpha: 58 },
-        { t: 2.17, size: 110, ring: true, alpha: 32 },
-        { t: 2.52, size: 38, ring: false, alpha: 48 },
-    ];
+        const FLARE_GHOSTS: FlareGhost[] = [
+            { t: -0.67, size: 24, ring: false, alpha: 87 },
+            { t: -0.30, size: 70, ring: true, alpha: 42 },
+            { t: 0.18, size: 34, ring: false, alpha: 70 },
+            { t: 0.40, size: 90, ring: true, alpha: 30 },
+            { t: 0.62, size: 22, ring: false, alpha: 95 },
+            { t: 0.90, size: 64, ring: false, alpha: 42 },
+            { t: 1.30, size: 140, ring: true, alpha: 24 },
+            { t: 1.75, size: 46, ring: false, alpha: 58 },
+            { t: 2.17, size: 110, ring: true, alpha: 32 },
+            { t: 2.52, size: 38, ring: false, alpha: 48 },
+        ];
 
-    const FLARE_COLORS = [
-        [255, 184, 108], // Gold
-        [255, 126, 182], // Pink
-        [199, 146, 234], // Violet
-        [130, 170, 255], // Blue
-        [137, 221, 255], // Cyan
-        [130, 230, 190], // Mint
-    ] as const;
+        const FLARE_COLORS = [
+            [255, 184, 108], // Gold
+            [255, 126, 182], // Pink
+            [199, 146, 234], // Violet
+            [130, 170, 255], // Blue
+            [137, 221, 255], // Cyan
+            [130, 230, 190], // Mint
+        ] as const;
 
-    const BEAM_RIGHT_INSET = 120;
-    const BEAM_TITLE_GAP = 40;
-    const BEAM_HALF_LENGTH_FRACTION = 0.9;
-    const BEAM_CURSOR_PULL = 0.5;
+        const BEAM_RIGHT_INSET = 120;
+        const BEAM_TITLE_GAP = 40;
+        const BEAM_HALF_LENGTH_FRACTION = 0.9;
+        const BEAM_CURSOR_PULL = 0.5;
 
-    const CURSOR_GLOW_SIZE = 100;
-    const CURSOR_DIM = 0;
+        const CURSOR_GLOW_SIZE = 100;
+        const CURSOR_DIM = 0;
 
-    const FLARE_IDLE_OPACITY = 0.55;
-    const FLARE_FOLLOW_SPEED = 0.2;
+        const FLARE_IDLE_OPACITY = 0.55;
+        const FLARE_FOLLOW_SPEED = 0.2;
 
-    const clamp = (value: number, min: number, max: number) =>
-        Math.max(min, Math.min(max, value));
+        const clamp = (value: number, min: number, max: number) =>
+            Math.max(min, Math.min(max, value));
 
-    const lerp = (a: number, b: number, t: number) =>
-        a + (b - a) * t;
+        const lerp = (a: number, b: number, t: number) =>
+            a + (b - a) * t;
 
-    class LightSceneHeader {
-        private readonly root: HTMLElement;
-        private readonly canvas: HTMLCanvasElement;
-        private readonly ctx: CanvasRenderingContext2D;
+        class LightSceneHeader {
+            private readonly root: HTMLElement;
+            private readonly canvas: HTMLCanvasElement;
+            private readonly ctx: CanvasRenderingContext2D;
 
-        private width = 0;
-        private height = 0;
-        private dpr = 1;
+            private width = 0;
+            private height = 0;
+            private dpr = 1;
 
-        private accent = [115, 167, 250];
+            private accent = [115, 167, 250];
 
-        private cursorX = 0;
-        private cursorY = 0;
-        private hasPointer = false;
+            private cursorX = 0;
+            private cursorY = 0;
+            private hasPointer = false;
 
-        private beamCenterX = 0;
-        private beamCenterY = 0;
-        private beamHalfLength = 0;
-        private beamHalfLengthTarget = 0;
+            private beamCenterX = 0;
+            private beamCenterY = 0;
+            private beamHalfLength = 0;
+            private beamHalfLengthTarget = 0;
 
-        private flareX = 0;
-        private flareY = 0;
-        private flareTargetX = 0;
-        private flareTargetY = 0;
+            private flareX = 0;
+            private flareY = 0;
+            private flareTargetX = 0;
+            private flareTargetY = 0;
 
-        private flareOpacity = FLARE_IDLE_OPACITY;
-        private dimOpacity = 0;
-        private glowOpacity = 0;
+            private flareOpacity = FLARE_IDLE_OPACITY;
+            private dimOpacity = 0;
+            private glowOpacity = 0;
 
-        private animationFrame = 0;
-        private lastTime = 0;
-        private elapsed = 0;
+            private animationFrame = 0;
+            private lastTime = 0;
+            private elapsed = 0;
 
-        private readonly resizeObserver: ResizeObserver;
+            private readonly resizeObserver: ResizeObserver;
 
-        constructor(root: HTMLElement) {
-            this.root = root;
+            constructor(root: HTMLElement) {
+                this.root = root;
 
-            const canvas = root.querySelector("canvas");
+                const canvas = root.querySelector("canvas");
 
-            if (!(canvas instanceof HTMLCanvasElement)) {
-                throw new Error("LightSceneHeader requires a canvas element.");
-            }
+                if (!(canvas instanceof HTMLCanvasElement)) {
+                    throw new Error("LightSceneHeader requires a canvas element.");
+                }
 
-            this.canvas = canvas;
+                this.canvas = canvas;
 
-            const ctx = canvas.getContext("2d");
+                const ctx = canvas.getContext("2d");
 
-            if (!ctx) {
-                throw new Error("Canvas 2D is not supported.");
-            }
+                if (!ctx) {
+                    throw new Error("Canvas 2D is not supported.");
+                }
 
-            this.ctx = ctx;
-            this.readAccentColor();
+                this.ctx = ctx;
+                this.readAccentColor();
 
-            this.resizeObserver = new ResizeObserver(() => {
+                this.resizeObserver = new ResizeObserver(() => {
+                    this.resize();
+                });
+
+                this.resizeObserver.observe(root);
+
+                root.addEventListener("pointerdown", this.onPointerMove);
+                root.addEventListener("pointermove", this.onPointerMove);
+                root.addEventListener("pointerleave", this.onPointerLeave);
+                root.addEventListener("pointercancel", this.onPointerLeave);
+
                 this.resize();
-            });
-
-            this.resizeObserver.observe(root);
-
-            root.addEventListener("pointerdown", this.onPointerMove);
-            root.addEventListener("pointermove", this.onPointerMove);
-            root.addEventListener("pointerleave", this.onPointerLeave);
-            root.addEventListener("pointercancel", this.onPointerLeave);
-
-            this.resize();
-            this.start();
-        }
-
-        private readAccentColor(): void {
-            const value = getComputedStyle(this.root)
-                .getPropertyValue("--scene-accent-color")
-                .trim();
-
-            if (!value)
-                return;
-
-            const probe = document.createElement("span");
-            probe.style.color = value;
-            probe.style.display = "none";
-
-            this.root.appendChild(probe);
-
-            const computed = getComputedStyle(probe).color;
-            probe.remove();
-
-            const match = computed.match(
-                /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/
-            );
-
-            if (match) {
-                this.accent = [
-                    Number(match[1]),
-                    Number(match[2]),
-                    Number(match[3]),
-                ];
-            }
-        }
-
-        private color(alpha = 1, rgb = this.accent): string {
-            return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
-        }
-
-        private resize(): void {
-            const rect = this.root.getBoundingClientRect();
-
-            this.width = rect.width;
-            this.height = rect.height;
-            this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-            this.canvas.width = Math.round(this.width * this.dpr);
-            this.canvas.height = Math.round(this.height * this.dpr);
-
-            this.ctx.setTransform(
-                this.dpr, 0, 0, this.dpr, 0, 0
-            );
-
-            this.layout();
-            this.render(this.elapsed);
-        }
-
-        private getBeamCenterX(): number {
-            const desired = this.width - BEAM_RIGHT_INSET;
-            const title = this.root.querySelector("h1");
-
-            if (!title)
-                return desired;
-
-            const range = document.createRange();
-            range.selectNodeContents(title);
-
-            const rects = Array.from(range.getClientRects());
-
-            if (!rects.length)
-                return desired;
-
-            const textRight =
-                Math.max(...rects.map((r) => r.right)) -
-                this.root.getBoundingClientRect().left;
-
-            return Math.max(
-                desired,
-                Math.min(textRight + BEAM_TITLE_GAP, this.width - 16)
-            );
-        }
-
-        private layout(): void {
-            this.beamCenterX = this.getBeamCenterX();
-            this.beamCenterY = this.height / 2;
-
-            this.beamHalfLengthTarget = this.getBeamHalfLength();
-
-            if (!this.hasPointer) {
-                this.beamHalfLength = this.beamHalfLengthTarget;
+                this.start();
             }
 
-            if (!this.hasPointer) {
-                this.flareTargetX = this.width * 0.3;
-                this.flareTargetY = this.height / 2;
+            private readAccentColor(): void {
+                const value = getComputedStyle(this.root)
+                    .getPropertyValue("--scene-accent-color")
+                    .trim();
 
-                if (!this.animationFrame) {
-                    this.flareX = this.flareTargetX;
-                    this.flareY = this.flareTargetY;
+                if (!value)
+                    return;
+
+                const probe = document.createElement("span");
+                probe.style.color = value;
+                probe.style.display = "none";
+
+                this.root.appendChild(probe);
+
+                const computed = getComputedStyle(probe).color;
+                probe.remove();
+
+                const match = computed.match(
+                    /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/
+                );
+
+                if (match) {
+                    this.accent = [
+                        Number(match[1]),
+                        Number(match[2]),
+                        Number(match[3]),
+                    ];
                 }
             }
-        }
 
-        private getBeamHalfLength(): number {
-            const centerX = this.getBeamCenterX();
-
-            const full = Math.max(
-                centerX * BEAM_HALF_LENGTH_FRACTION,
-                80
-            );
-
-            if (!this.hasPointer)
-                return full;
-
-            const defaultEdge = centerX - full;
-
-            const pull = clamp(
-                this.cursorX - defaultEdge,
-                0,
-                full
-            );
-
-            return full - pull * BEAM_CURSOR_PULL;
-        }
-
-        private onPointerMove = (event: PointerEvent): void => {
-            const rect = this.root.getBoundingClientRect();
-
-            this.cursorX = event.clientX - rect.left;
-            this.cursorY = event.clientY - rect.top;
-
-            this.hasPointer = true;
-
-            this.flareTargetX = this.cursorX;
-            this.flareTargetY = this.cursorY;
-
-            this.beamHalfLengthTarget = this.getBeamHalfLength();
-
-            this.glowOpacity = 1;
-            this.dimOpacity = CURSOR_DIM;
-            this.flareOpacity = 1;
-
-            this.start();
-        };
-
-        private onPointerLeave = (event: PointerEvent): void => {
-            if (event.pointerType === "touch" && event.type !== "pointercancel")
-                return;
-
-            this.hasPointer = false;
-
-            this.glowOpacity = 0;
-            this.dimOpacity = 0;
-            this.flareOpacity = FLARE_IDLE_OPACITY;
-
-            this.flareTargetX = this.width * 0.3;
-            this.flareTargetY = this.height / 2;
-
-            this.beamHalfLengthTarget = this.getBeamHalfLength();
-
-            this.start();
-        };
-
-        private start(): void {
-            if (this.animationFrame)
-                return;
-
-            this.lastTime = 0;
-            this.animationFrame = requestAnimationFrame(this.tick);
-        }
-
-        private tick = (time: number): void => {
-            const dt = this.lastTime
-                ? Math.min((time - this.lastTime) / 1000, 0.05)
-                : 0;
-
-            this.lastTime = time;
-            this.elapsed += dt;
-
-            // Equivalent to the original per-frame 0.2 interpolation,
-            // adjusted for refresh rates other than 60 Hz.
-            const follow = 1 - Math.pow(1 - FLARE_FOLLOW_SPEED, dt * 60);
-
-            this.flareX = lerp(this.flareX, this.flareTargetX, follow);
-            this.flareY = lerp(this.flareY, this.flareTargetY, follow);
-
-            this.beamHalfLength = lerp(
-                this.beamHalfLength,
-                this.beamHalfLengthTarget,
-                follow
-            );
-
-            this.render(this.elapsed);
-
-            const flareMoving =
-                Math.abs(this.flareX - this.flareTargetX) > 0.2 ||
-                Math.abs(this.flareY - this.flareTargetY) > 0.2;
-
-            const beamMoving =
-                Math.abs(this.beamHalfLength - this.beamHalfLengthTarget) > 0.2;
-
-            // The star and beam shimmer continuously.
-            // Keep rendering while they are animated.
-            if (true || flareMoving || beamMoving) {
-                this.animationFrame = requestAnimationFrame(this.tick);
-            } else {
-                this.animationFrame = 0;
+            private color(alpha = 1, rgb = this.accent): string {
+                return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`;
             }
-        };
 
-        private radial(
-            x: number,
-            y: number,
-            width: number,
-            height: number,
-            stops: [number, number][],
-            rgb = this.accent,
-            rotation = 0,
-        ): void {
-            const ctx = this.ctx;
+            private resize(): void {
+                const rect = this.root.getBoundingClientRect();
 
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate(rotation);
-            ctx.scale(width / 2, height / 2);
+                this.width = rect.width;
+                this.height = rect.height;
+                this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-            const gradient = ctx.createRadialGradient(
-                0, 0, 0,
-                0, 0, 1
-            );
+                this.canvas.width = Math.round(this.width * this.dpr);
+                this.canvas.height = Math.round(this.height * this.dpr);
 
-            for (const [offset, alpha] of stops) {
-                gradient.addColorStop(
-                    clamp(offset, 0, 1),
-                    this.color(alpha / 255, rgb)
+                this.ctx.setTransform(
+                    this.dpr, 0, 0, this.dpr, 0, 0
+                );
+
+                this.layout();
+                this.render(this.elapsed);
+            }
+
+            private getBeamCenterX(): number {
+                const desired = this.width - BEAM_RIGHT_INSET;
+                const title = this.root.querySelector("h1");
+
+                if (!title)
+                    return desired;
+
+                const range = document.createRange();
+                range.selectNodeContents(title);
+
+                const rects = Array.from(range.getClientRects());
+
+                if (!rects.length)
+                    return desired;
+
+                const textRight =
+                    Math.max(...rects.map((r) => r.right)) -
+                    this.root.getBoundingClientRect().left;
+
+                return Math.max(
+                    desired,
+                    Math.min(textRight + BEAM_TITLE_GAP, this.width - 16)
                 );
             }
 
-            ctx.fillStyle = gradient;
-            ctx.fillRect(-1, -1, 2, 2);
-            ctx.restore();
-        }
+            private layout(): void {
+                this.beamCenterX = this.getBeamCenterX();
+                this.beamCenterY = this.height / 2;
 
-        private drawBeam(): void {
-            const length = this.beamHalfLength * 2;
+                this.beamHalfLengthTarget = this.getBeamHalfLength();
 
-            for (const layer of BEAM_LAYERS) {
-                const shimmer =
-                    0.75 +
-                    0.25 * Math.sin(
-                        (this.elapsed / layer.shimmerSeconds) *
-                        Math.PI * 2 - Math.PI / 2
+                if (!this.hasPointer) {
+                    this.beamHalfLength = this.beamHalfLengthTarget;
+                }
+
+                if (!this.hasPointer) {
+                    this.flareTargetX = this.width * 0.3;
+                    this.flareTargetY = this.height / 2;
+
+                    if (!this.animationFrame) {
+                        this.flareX = this.flareTargetX;
+                        this.flareY = this.flareTargetY;
+                    }
+                }
+            }
+
+            private getBeamHalfLength(): number {
+                const centerX = this.getBeamCenterX();
+
+                const full = Math.max(
+                    centerX * BEAM_HALF_LENGTH_FRACTION,
+                    80
+                );
+
+                if (!this.hasPointer)
+                    return full;
+
+                const defaultEdge = centerX - full;
+
+                const pull = clamp(
+                    this.cursorX - defaultEdge,
+                    0,
+                    full
+                );
+
+                return full - pull * BEAM_CURSOR_PULL;
+            }
+
+            private onPointerMove = (event: PointerEvent): void => {
+                const rect = this.root.getBoundingClientRect();
+
+                this.cursorX = event.clientX - rect.left;
+                this.cursorY = event.clientY - rect.top;
+
+                this.hasPointer = true;
+
+                this.flareTargetX = this.cursorX;
+                this.flareTargetY = this.cursorY;
+
+                this.beamHalfLengthTarget = this.getBeamHalfLength();
+
+                this.glowOpacity = 1;
+                this.dimOpacity = CURSOR_DIM;
+                this.flareOpacity = 1;
+
+                this.start();
+            };
+
+            private onPointerLeave = (event: PointerEvent): void => {
+                if (event.pointerType === "touch" && event.type !== "pointercancel")
+                    return;
+
+                this.hasPointer = false;
+
+                this.glowOpacity = 0;
+                this.dimOpacity = 0;
+                this.flareOpacity = FLARE_IDLE_OPACITY;
+
+                this.flareTargetX = this.width * 0.3;
+                this.flareTargetY = this.height / 2;
+
+                this.beamHalfLengthTarget = this.getBeamHalfLength();
+
+                this.start();
+            };
+
+            private start(): void {
+                if (this.animationFrame)
+                    return;
+
+                this.lastTime = 0;
+                this.animationFrame = requestAnimationFrame(this.tick);
+            }
+
+            private tick = (time: number): void => {
+                const dt = this.lastTime
+                    ? Math.min((time - this.lastTime) / 1000, 0.05)
+                    : 0;
+
+                this.lastTime = time;
+                this.elapsed += dt;
+
+                // Equivalent to the original per-frame 0.2 interpolation,
+                // adjusted for refresh rates other than 60 Hz.
+                const follow = 1 - Math.pow(1 - FLARE_FOLLOW_SPEED, dt * 60);
+
+                this.flareX = lerp(this.flareX, this.flareTargetX, follow);
+                this.flareY = lerp(this.flareY, this.flareTargetY, follow);
+
+                this.beamHalfLength = lerp(
+                    this.beamHalfLength,
+                    this.beamHalfLengthTarget,
+                    follow
+                );
+
+                this.render(this.elapsed);
+
+                const flareMoving =
+                    Math.abs(this.flareX - this.flareTargetX) > 0.2 ||
+                    Math.abs(this.flareY - this.flareTargetY) > 0.2;
+
+                const beamMoving =
+                    Math.abs(this.beamHalfLength - this.beamHalfLengthTarget) > 0.2;
+
+                // The star and beam shimmer continuously.
+                // Keep rendering while they are animated.
+                if (true || flareMoving || beamMoving) {
+                    this.animationFrame = requestAnimationFrame(this.tick);
+                } else {
+                    this.animationFrame = 0;
+                }
+            };
+
+            private radial(
+                x: number,
+                y: number,
+                width: number,
+                height: number,
+                stops: [number, number][],
+                rgb = this.accent,
+                rotation = 0,
+            ): void {
+                const ctx = this.ctx;
+
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(rotation);
+                ctx.scale(width / 2, height / 2);
+
+                const gradient = ctx.createRadialGradient(
+                    0, 0, 0,
+                    0, 0, 1
+                );
+
+                for (const [offset, alpha] of stops) {
+                    gradient.addColorStop(
+                        clamp(offset, 0, 1),
+                        this.color(alpha / 255, rgb)
+                    );
+                }
+
+                ctx.fillStyle = gradient;
+                ctx.fillRect(-1, -1, 2, 2);
+                ctx.restore();
+            }
+
+            private drawBeam(): void {
+                const length = this.beamHalfLength * 2;
+
+                for (const layer of BEAM_LAYERS) {
+                    const shimmer =
+                        0.75 +
+                        0.25 * Math.sin(
+                            (this.elapsed / layer.shimmerSeconds) *
+                            Math.PI * 2 - Math.PI / 2
+                        );
+
+                    this.ctx.save();
+                    this.ctx.globalAlpha = shimmer;
+
+                    this.radial(
+                        this.beamCenterX,
+                        this.beamCenterY,
+                        length,
+                        layer.height,
+                        layer.stops
+                    );
+
+                    this.ctx.restore();
+                }
+            }
+
+            private drawCenterStar(): void {
+                const x = this.beamCenterX;
+                const y = this.beamCenterY;
+
+                const pulse =
+                    0.85 +
+                    0.15 * Math.sin(
+                        this.elapsed / 4 * Math.PI * 2 - Math.PI / 2
                     );
 
                 this.ctx.save();
-                this.ctx.globalAlpha = shimmer;
+                this.ctx.globalAlpha = pulse;
+
+                this.radial(x, y, 180, 180, [
+                    [0, 235], [0.12, 150], [0.35, 55],
+                    [0.65, 14], [1, 0],
+                ]);
+
+                this.radial(x, y, 400, 48, [
+                    [0, 235], [0.2, 120], [0.5, 35], [1, 0],
+                ]);
+
+                this.radial(x, y, 320, 8, [
+                    [0, 235], [0.2, 120], [0.5, 35], [1, 0],
+                ], [255, 255, 255]);
+
+                this.radial(x, y, 360, 80, [
+                    [0, 235], [0.2, 120], [0.5, 35], [1, 0],
+                ], this.accent, Math.PI / 4);
+
+                this.ctx.globalAlpha = pulse * 0.7;
+
+                this.radial(x, y, 360, 80, [
+                    [0, 235], [0.2, 120], [0.5, 35], [1, 0],
+                ], this.accent, Math.PI * 3 / 4);
+
+                this.ctx.globalAlpha = pulse;
+
+                this.radial(x, y, 32, 32, [
+                    [0.9, 255], [1, 0],
+                ]);
+
+                this.radial(x, y, 32, 32, [
+                    [0, 255], [0.3, 200], [1, 0],
+                ], [255, 255, 255]);
+
+                this.radial(x, y, 16, 16, [
+                    [0, 255], [0.3, 200], [1, 0],
+                ], [255, 255, 255]);
+
+                this.ctx.restore();
+            }
+
+            private drawFlare(): void {
+                const ctx = this.ctx;
+
+                ctx.save();
+                ctx.globalAlpha = this.flareOpacity;
+
+                for (let i = 0; i < FLARE_GHOSTS.length; i++) {
+                    const ghost = FLARE_GHOSTS[i];
+                    const rgb = FLARE_COLORS[i % FLARE_COLORS.length];
+
+                    const x = this.beamCenterX +
+                        ghost.t * (this.flareX - this.beamCenterX);
+
+                    const y = this.beamCenterY +
+                        ghost.t * (this.flareY - this.beamCenterY);
+
+                    const stops: [number, number][] = ghost.ring
+                        ? [
+                            [0, 0],
+                            [0.62, 0],
+                            [0.82, ghost.alpha],
+                            [0.93, ghost.alpha * 0.4],
+                            [1, 0],
+                        ]
+                        : [
+                            [0, ghost.alpha],
+                            [0.4, ghost.alpha * 0.55],
+                            [0.75, ghost.alpha * 0.15],
+                            [1, 0],
+                        ];
+
+                    const tint = !ghost.ring && ghost.size < 40
+                        ? rgb.map(c => c + (255 - c) * 0.5)
+                        : rgb;
+
+                    this.radial(
+                        x,
+                        y,
+                        ghost.size,
+                        ghost.size,
+                        stops,
+                        tint as number[]
+                    );
+                }
+
+                ctx.restore();
+            }
+
+            private drawDimOverlay(): void {
+                if (this.dimOpacity <= 0)
+                    return;
+
+                const gradient = this.ctx.createLinearGradient(
+                    0, 0, this.width, 0
+                );
+
+                gradient.addColorStop(0.5, "rgba(0, 0, 0, 1)");
+                gradient.addColorStop(0.75, "rgba(0, 0, 0, 0)");
+
+                this.ctx.save();
+                this.ctx.globalAlpha = this.dimOpacity;
+                this.ctx.fillStyle = gradient;
+                this.ctx.fillRect(0, 0, this.width, this.height);
+                this.ctx.restore();
+            }
+
+            private drawCursorGlow(): void {
+                if (this.glowOpacity <= 0)
+                    return;
+
+                const size = CURSOR_GLOW_SIZE;
+
+                this.ctx.save();
+                this.ctx.globalAlpha = this.glowOpacity;
 
                 this.radial(
-                    this.beamCenterX,
-                    this.beamCenterY,
-                    length,
-                    layer.height,
-                    layer.stops
+                    this.cursorX,
+                    this.cursorY,
+                    size,
+                    size,
+                    [
+                        [0.6, 0],
+                        [0.8, 0x40],
+                        [1, 0],
+                    ]
                 );
 
                 this.ctx.restore();
             }
-        }
 
-        private drawCenterStar(): void {
-            const x = this.beamCenterX;
-            const y = this.beamCenterY;
+            private render(time: number): void {
+                const ctx = this.ctx;
 
-            const pulse =
-                0.85 +
-                0.15 * Math.sin(
-                    this.elapsed / 4 * Math.PI * 2 - Math.PI / 2
-                );
+                ctx.clearRect(0, 0, this.width, this.height);
 
-            this.ctx.save();
-            this.ctx.globalAlpha = pulse;
+                if (this.width <= 0 || this.height <= 0)
+                    return;
 
-            this.radial(x, y, 180, 180, [
-                [0, 235], [0.12, 150], [0.35, 55],
-                [0.65, 14], [1, 0],
-            ]);
-
-            this.radial(x, y, 400, 48, [
-                [0, 235], [0.2, 120], [0.5, 35], [1, 0],
-            ]);
-
-            this.radial(x, y, 320, 8, [
-                [0, 235], [0.2, 120], [0.5, 35], [1, 0],
-            ], [255, 255, 255]);
-
-            this.radial(x, y, 360, 80, [
-                [0, 235], [0.2, 120], [0.5, 35], [1, 0],
-            ], this.accent, Math.PI / 4);
-
-            this.ctx.globalAlpha = pulse * 0.7;
-
-            this.radial(x, y, 360, 80, [
-                [0, 235], [0.2, 120], [0.5, 35], [1, 0],
-            ], this.accent, Math.PI * 3 / 4);
-
-            this.ctx.globalAlpha = pulse;
-
-            this.radial(x, y, 32, 32, [
-                [0.9, 255], [1, 0],
-            ]);
-
-            this.radial(x, y, 32, 32, [
-                [0, 255], [0.3, 200], [1, 0],
-            ], [255, 255, 255]);
-
-            this.radial(x, y, 16, 16, [
-                [0, 255], [0.3, 200], [1, 0],
-            ], [255, 255, 255]);
-
-            this.ctx.restore();
-        }
-
-        private drawFlare(): void {
-            const ctx = this.ctx;
-
-            ctx.save();
-            ctx.globalAlpha = this.flareOpacity;
-
-            for (let i = 0; i < FLARE_GHOSTS.length; i++) {
-                const ghost = FLARE_GHOSTS[i];
-                const rgb = FLARE_COLORS[i % FLARE_COLORS.length];
-
-                const x = this.beamCenterX +
-                    ghost.t * (this.flareX - this.beamCenterX);
-
-                const y = this.beamCenterY +
-                    ghost.t * (this.flareY - this.beamCenterY);
-
-                const stops: [number, number][] = ghost.ring
-                    ? [
-                        [0, 0],
-                        [0.62, 0],
-                        [0.82, ghost.alpha],
-                        [0.93, ghost.alpha * 0.4],
-                        [1, 0],
-                    ]
-                    : [
-                        [0, ghost.alpha],
-                        [0.4, ghost.alpha * 0.55],
-                        [0.75, ghost.alpha * 0.15],
-                        [1, 0],
-                    ];
-
-                const tint = !ghost.ring && ghost.size < 40
-                    ? rgb.map(c => c + (255 - c) * 0.5)
-                    : rgb;
-
-                this.radial(
-                    x,
-                    y,
-                    ghost.size,
-                    ghost.size,
-                    stops,
-                    tint as number[]
-                );
+                // Match the original z-order:
+                // beam -> star -> flare -> dim -> cursor glow.
+                this.drawBeam();
+                this.drawCenterStar();
+                this.drawFlare();
+                this.drawDimOverlay();
+                this.drawCursorGlow();
             }
 
-            ctx.restore();
+            public destroy(): void {
+                cancelAnimationFrame(this.animationFrame);
+                this.animationFrame = 0;
+
+                this.resizeObserver.disconnect();
+
+                this.root.removeEventListener("pointerdown", this.onPointerMove);
+                this.root.removeEventListener("pointermove", this.onPointerMove);
+                this.root.removeEventListener("pointerleave", this.onPointerLeave);
+                this.root.removeEventListener("pointercancel", this.onPointerLeave);
+
+                this.ctx.clearRect(0, 0, this.width, this.height);
+            }
         }
 
-        private drawDimOverlay(): void {
-            if (this.dimOpacity <= 0)
-                return;
+            onMount(() => {
+        		const scene = new LightSceneHeader(lightSceneHeader);
 
-            const gradient = this.ctx.createLinearGradient(
-                0, 0, this.width, 0
-            );
+        		return () => scene.destroy();
+        	});
 
-            gradient.addColorStop(0.5, "rgba(0, 0, 0, 1)");
-            gradient.addColorStop(0.75, "rgba(0, 0, 0, 0)");
 
-            this.ctx.save();
-            this.ctx.globalAlpha = this.dimOpacity;
-            this.ctx.fillStyle = gradient;
-            this.ctx.fillRect(0, 0, this.width, this.height);
-            this.ctx.restore();
+
+        type Wallpaper = { title: string; variant: string; src: string; group: string };
+
+        const wallpapers: Wallpaper[] = [
+            { title: 'Bloom', variant: 'Crimson - Light', src: './rebound/wallpapers/WallpaperCrimsonLight.png', group: 'Bloom' },
+            { title: 'Bloom', variant: 'Crimson - Dark', src: './rebound/wallpapers/WallpaperCrimsonDark.png', group: 'Bloom' },
+            { title: 'Bloom', variant: 'Cyan - Light', src: './rebound/wallpapers/WallpaperCyanLight.png', group: 'Bloom' },
+            { title: 'Bloom', variant: 'Cyan - Dark', src: './rebound/wallpapers/WallpaperCyanDark.png', group: 'Bloom' },
+            { title: 'Bloom', variant: 'Blue - Light', src: './rebound/wallpapers/WallpaperLight.png', group: 'Bloom' },
+            { title: 'Bloom', variant: 'Blue - Dark', src: './rebound/wallpapers/WallpaperDark.png', group: 'Bloom' },
+            { title: 'Bloom', variant: 'Purple - Light', src: './rebound/wallpapers/WallpaperPurpleLight.png', group: 'Bloom' },
+            { title: 'Bloom', variant: 'Purple - Dark', src: './rebound/wallpapers/WallpaperPurpleDark.png', group: 'Bloom' },
+            { title: 'Reborn', variant: 'Light', src: './rebound/wallpapers/WallpaperRebornLight.png', group: 'Reborn' },
+            { title: 'Reborn', variant: 'Dark', src: './rebound/wallpapers/WallpaperRebornDark.png', group: 'Reborn' },
+            { title: 'Sphere', variant: 'Light', src: './rebound/wallpapers/WallpaperSphereLight.png', group: 'Sphere' },
+            { title: 'Sphere', variant: 'Dark', src: './rebound/wallpapers/WallpaperSphereDark.png', group: 'Sphere' },
+            { title: 'Sphere', variant: 'Community edition', src: './rebound/wallpapers/WallpaperSphereCommunity.png', group: 'Sphere' }
+        ];
+
+        let selectedWallpaper = -1;
+        $: currentWallpaper = selectedWallpaper >= 0 ? wallpapers[selectedWallpaper] : null;
+
+        function showWallpaper(index: number) {
+            selectedWallpaper = index;
         }
 
-        private drawCursorGlow(): void {
-            if (this.glowOpacity <= 0)
-                return;
-
-            const size = CURSOR_GLOW_SIZE;
-
-            this.ctx.save();
-            this.ctx.globalAlpha = this.glowOpacity;
-
-            this.radial(
-                this.cursorX,
-                this.cursorY,
-                size,
-                size,
-                [
-                    [0.6, 0],
-                    [0.8, 0x40],
-                    [1, 0],
-                ]
-            );
-
-            this.ctx.restore();
+        function moveWallpaper(direction: number) {
+            if (selectedWallpaper < 0) return;
+            selectedWallpaper = (selectedWallpaper + direction + wallpapers.length) % wallpapers.length;
         }
 
-        private render(time: number): void {
-            const ctx = this.ctx;
-
-            ctx.clearRect(0, 0, this.width, this.height);
-
-            if (this.width <= 0 || this.height <= 0)
-                return;
-
-            // Match the original z-order:
-            // beam -> star -> flare -> dim -> cursor glow.
-            this.drawBeam();
-            this.drawCenterStar();
-            this.drawFlare();
-            this.drawDimOverlay();
-            this.drawCursorGlow();
+        function closeWallpaper() {
+            selectedWallpaper = -1;
         }
 
-        public destroy(): void {
-            cancelAnimationFrame(this.animationFrame);
-            this.animationFrame = 0;
-
-            this.resizeObserver.disconnect();
-
-            this.root.removeEventListener("pointerdown", this.onPointerMove);
-            this.root.removeEventListener("pointermove", this.onPointerMove);
-            this.root.removeEventListener("pointerleave", this.onPointerLeave);
-            this.root.removeEventListener("pointercancel", this.onPointerLeave);
-
-            this.ctx.clearRect(0, 0, this.width, this.height);
+        function handleGalleryKey(event: KeyboardEvent) {
+            if (selectedWallpaper < 0) return;
+            if (event.key === 'Escape') closeWallpaper();
+            if (event.key === 'ArrowLeft') moveWallpaper(-1);
+            if (event.key === 'ArrowRight') moveWallpaper(1);
         }
-    }
 
-        onMount(() => {
-    		const scene = new LightSceneHeader(lightSceneHeader);
+        // Set these to the published architecture-specific destinations before deployment.
+        // The existing download page remains the safe fallback until those URLs are confirmed.
+        const downloadTargets = {
+            store: '',
+            x64: 'https://ivirius.com/download/rebound/',
+            arm64: 'https://ivirius.com/download/rebound/'
+        };
 
-    		return () => scene.destroy();
-    	});
-
-
-
-    type Wallpaper = { title: string; variant: string; src: string; group: string };
-
-    const wallpapers: Wallpaper[] = [
-        { title: 'Bloom', variant: 'Crimson · Light', src: './rebound/wallpapers/WallpaperCrimsonLight.png', group: 'Bloom' },
-        { title: 'Bloom', variant: 'Crimson · Dark', src: './rebound/wallpapers/WallpaperCrimsonDark.png', group: 'Bloom' },
-        { title: 'Bloom', variant: 'Cyan · Light', src: './rebound/wallpapers/WallpaperCyanLight.png', group: 'Bloom' },
-        { title: 'Bloom', variant: 'Cyan · Dark', src: './rebound/wallpapers/WallpaperCyanDark.png', group: 'Bloom' },
-        { title: 'Bloom', variant: 'Blue · Light', src: './rebound/wallpapers/WallpaperLight.png', group: 'Bloom' },
-        { title: 'Bloom', variant: 'Blue · Dark', src: './rebound/wallpapers/WallpaperDark.png', group: 'Bloom' },
-        { title: 'Bloom', variant: 'Purple · Light', src: './rebound/wallpapers/WallpaperPurpleLight.png', group: 'Bloom' },
-        { title: 'Bloom', variant: 'Purple · Dark', src: './rebound/wallpapers/WallpaperPurpleDark.png', group: 'Bloom' },
-        { title: 'Reborn', variant: 'Light', src: './rebound/wallpapers/WallpaperRebornLight.png', group: 'Reborn' },
-        { title: 'Reborn', variant: 'Dark', src: './rebound/wallpapers/WallpaperRebornDark.png', group: 'Reborn' },
-        { title: 'Celebration', variant: 'Light', src: './rebound/wallpapers/WallpaperSphereLight.png', group: 'Celebration' },
-        { title: 'Celebration', variant: 'Dark', src: './rebound/wallpapers/WallpaperSphereDark.png', group: 'Celebration' },
-        { title: 'Celebration', variant: 'Community edition', src: './rebound/wallpapers/WallpaperSphereCommunity.png', group: 'Celebration' }
-    ];
-
-    let selectedWallpaper = -1;
-    $: currentWallpaper = selectedWallpaper >= 0 ? wallpapers[selectedWallpaper] : null;
-
-    function showWallpaper(index: number) {
-        selectedWallpaper = index;
-    }
-
-    function moveWallpaper(direction: number) {
-        if (selectedWallpaper < 0) return;
-        selectedWallpaper = (selectedWallpaper + direction + wallpapers.length) % wallpapers.length;
-    }
-
-    function closeWallpaper() {
-        selectedWallpaper = -1;
-    }
-
-    function handleGalleryKey(event: KeyboardEvent) {
-        if (selectedWallpaper < 0) return;
-        if (event.key === 'Escape') closeWallpaper();
-        if (event.key === 'ArrowLeft') moveWallpaper(-1);
-        if (event.key === 'ArrowRight') moveWallpaper(1);
-    }
-
-    // Set these to the published architecture-specific destinations before deployment.
-    // The existing download page remains the safe fallback until those URLs are confirmed.
-    const downloadTargets = {
-        store: '',
-        x64: 'https://ivirius.com/download/rebound/',
-        arm64: 'https://ivirius.com/download/rebound/'
-    };
-
-    function downloadImage(url: string) {
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = url.split('/').pop() ?? 'wallpaper.png';
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-    }
-
+        function downloadImage(url: string) {
+            const anchor = document.createElement('a');
+            anchor.href = url;
+            anchor.download = url.split('/').pop() ?? 'wallpaper.png';
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+        }
 </script>
 
 <svelte:head>
     <title>Rebound — Ivirius Community</title>
     <meta name="description" content="A Windows 11 modernization project bringing native WinUI experiences to more of the operating system." />
     <meta name="author" content="Ivirius Community" />
-    <meta name="theme-color" content="#8d00d3" />
-    <meta property="og:title" content="Rebound — Ivirius Community" />
+    <meta name="theme-color" content="#ab72d3" />
+    <meta property="og:title" content="Rebound - Ivirius Community" />
     <meta property="og:description" content="Modern Windows experiences, built with WinUI." />
     <meta property="og:image" content="https://ivirius.com/rebound/wallpapers/WallpaperSphereDark.png" />
     <meta property="og:image:secure_url" content="https://ivirius.com/rebound/wallpapers/WallpaperSphereDark.png" />
@@ -717,6 +716,17 @@ function stopDrag(event: PointerEvent) {
     <meta property="og:site_name" content="Ivirius Community" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://ivirius.com/rebound/wallpapers/WallpaperSphereDark.png" />
+    <style>
+        :root {
+            --fds-accent-light-3: 282, 45%, 85% !important;
+            --fds-accent-light-2: 276, 50%, 73% !important;
+            --fds-accent-light-1: 282, 42%, 57% !important;
+            --fds-accent-base: 287, 45%, 48% !important;
+            --fds-accent-dark-1: 280, 49%, 41% !important;
+            --fds-accent-dark-2: 280, 45%, 35% !important;
+            --fds-accent-dark-3: 276, 45%, 26% !important;
+        }
+    </style>
 </svelte:head>
 
 <svelte:window onkeydown={handleGalleryKey} />
@@ -725,33 +735,32 @@ function stopDrag(event: PointerEvent) {
     <img class="light-scene-background" src="./home-page/FluidTexturesHomePage.png" alt="" aria-hidden="true" />
     <canvas class="light-scene-canvas" aria-hidden="true"></canvas>
     <div class="light-scene-content">
-        <section class="scene-title"><h1>Rebound</h1></section>
+        <section class="scene-title">
+            <h1>Rebound</h1>
+        </section>
     </div>
 </div>
 
 <main>
     <section class="intro section-width" aria-labelledby="intro-title">
         <div class="intro-copy">
-            <p class="section-kicker">Ivirius Community project</p>
-            <h2 id="intro-title">Modern Windows experiences.<br />Built, not skinned.</h2>
+            <h2 id="intro-title">Modern Windows.<br />WinUI everywhere.</h2>
             <p class="intro-lead">Rebound is a Windows 11 modernization project that replaces legacy and unmaintained applications with modern, native implementations built using WinUI and Fluent Design.</p>
-            <p>Our goal is a more consistent Windows experience: modern apps, useful customization, and thoughtful additions for everyday use—while keeping the system lightweight, native, and practical.</p>
+            <p>Our goal is a more consistent Windows experience: modern apps, proper integration, and improved functionality, leveraging native Windows platforms and Fluent Design.</p>
             <div class="intro-actions">
-                <Fluent.Button variant="accent" onclick={() => document.getElementById('downloads')?.scrollIntoView({ behavior: 'smooth' })}>Get Rebound</Fluent.Button>
-                <Fluent.Button onclick={() => window.open('https://github.com/IviriusCommunity/Rebound/', '_blank', 'noopener')}>View source</Fluent.Button>
+                <Fluent.Button variant="accent" onclick={()=> document.getElementById('downloads')?.scrollIntoView({ behavior: 'smooth' })}>Get Rebound</Fluent.Button>
+                <Fluent.Button onclick={()=> window.open('https://github.com/IviriusCommunity/Rebound/', '_blank', 'noopener')}>View source</Fluent.Button>
             </div>
         </div>
         <figure class="hub-preview">
             <img src="/rebound/ReboundHubScreenshot.webp" alt="Rebound Hub application window" fetchpriority="high" />
-            <figcaption>Rebound Hub</figcaption>
         </figure>
     </section>
 
     <section class="comparison-section" aria-labelledby="comparison-title">
         <div class="section-width section-heading">
-            <p class="section-kicker">See the difference</p>
-            <h2 id="comparison-title">A familiar tool, rebuilt for today.</h2>
-            <p>Move the divider to compare the original Control Panel with Rebound’s modern equivalent.</p>
+            <h2 id="comparison-title">See the difference.</h2>
+            <p>Move the divider to compare the original Control Panel with Rebound’s WinUI replacement.</p>
         </div>
         <div class="comparison-wrap">
             <div class="slider-container" bind:this={container} style="--before-width: {position}%">
@@ -768,65 +777,102 @@ function stopDrag(event: PointerEvent) {
 
     <section class="downloads-section section-width" id="downloads" aria-labelledby="downloads-title">
         <div class="section-heading">
-            <p class="section-kicker">Get started</p>
             <h2 id="downloads-title">Get Rebound.</h2>
-            <p>Choose the package that matches how you want to install Rebound.</p>
+            <p>Choose your preferred installation method from the options below.</p>
         </div>
         <div class="download-options">
             <article class="download-option download-store">
-                <div><h3>Microsoft Store</h3><p>Get Rebound through Microsoft Store.</p></div>
+                <div>
+                    <h3>Microsoft Store</h3>
+                    <p>Purchase Rebound through the Microsoft Store; this is a great way to support our work.</p>
+                </div>
                 {#if downloadTargets.store}
-                    <Fluent.Button variant="accent" onclick={() => window.open(downloadTargets.store, '_blank', 'noopener')}>Open Store</Fluent.Button>
+                <Fluent.Button variant="accent" onclick={()=> window.open(downloadTargets.store, '_blank', 'noopener')}>Open Store</Fluent.Button>
                 {:else}
-                    <Fluent.Button disabled>Store link to be added</Fluent.Button>
+                <Fluent.Button disabled>Coming soon</Fluent.Button>
                 {/if}
             </article>
             <article class="download-option">
-                <div><h3>x64 installer</h3><p>For standard Intel and AMD 64-bit Windows PCs.</p></div>
-                <Fluent.Button variant="accent" onclick={() => window.location.assign(downloadTargets.x64)}>Download x64</Fluent.Button>
+                <div>
+                    <h3>x64 installer</h3>
+                    <p>For standard Intel and AMD 64-bit Windows PCs.</p>
+                </div>
+                <Fluent.Button variant="accent" onclick={()=> window.location.assign(downloadTargets.x64)}>Download x64</Fluent.Button>
             </article>
             <article class="download-option">
-                <div><h3>ARM64 installer</h3><p>For Windows devices powered by ARM processors.</p></div>
-                <Fluent.Button variant="accent" onclick={() => window.location.assign(downloadTargets.arm64)}>Download ARM64</Fluent.Button>
+                <div>
+                    <h3>ARM64 installer</h3>
+                    <p>For Windows devices powered by ARM processors, such as Copilot+ PCs on Snapdragon.</p>
+                </div>
+                <Fluent.Button variant="accent" onclick={()=> window.location.assign(downloadTargets.arm64)}>Download ARM64</Fluent.Button>
             </article>
         </div>
-        <p class="download-note">Rebound is designed for Windows 11 and later. Read the <a href="/docs/rebound/getting-started">installation guide</a> before installing.</p>
+        <p class="download-note">Rebound is designed for Windows 11 and later. It is recommended to use one of the latest builds to ensure proper compatibility. Read the <a href="/docs/rebound/getting-started/installing-rebound">installation guide</a> before installing.</p>
     </section>
 
     <section class="details-section" aria-labelledby="details-title">
         <div class="section-width">
             <div class="section-heading">
-                <p class="section-kicker">Designed for Windows</p>
-                <h2 id="details-title">A rewrite, with a way back.</h2>
-                <p>Rebound focuses on replacing outdated experiences rather than simply changing their appearance.</p>
+                <h2 id="details-title">A proper rewrite.</h2>
+                <p>Rebound replaces outdated apps and tools rather than simply changing their appearance.</p>
             </div>
             <div class="details-layout">
-                <article class="detail-item"><h3>Native WinUI</h3><p>Rebound apps are built with UWP or WinUI and follow Fluent Design conventions, including native Windows interaction patterns.</p></article>
-                <article class="detail-item"><h3>Standalone applications</h3><p>Replacements are built as individual applications instead of restyling existing programs through their drawing APIs.</p></article>
-                <article class="detail-item"><h3>Fallbacks included</h3><p>When you need the original experience, Rebound provides a way to open the legacy app from the replacement.</p></article>
-                <article class="detail-item"><h3>Open source</h3><p>Rebound is free and open source. Some third-party applications featured by the project may have separate terms.</p></article>
+                <article class="detail-item">
+                    <h3>Why a rewrite?</h3>
+                    <p>Restyling existing applications is problematic. It relies on modifying how applications render their interfaces, introducing compatibility issues and unpredictable behavior. Rebound takes a less invasive approach by redirecting target applications to purpose-built alternatives while keeping the integration layer small.</p>
+                </article>
+                <article class="detail-item">
+                    <h3>The technical side</h3>
+                    <p>Under the hood, Rebound uses application redirection and system integration mechanisms to route supported application launches to their respective replacements.</p>
+                </article>
+                <article class="detail-item">
+                    <h3>Your workflow, your choice</h3>
+                    <p>Rebound doesn't dictate how you use Windows. Its replacements are optional, original applications remain accessible, and you can choose which mods you want to enable.</p>
+                </article>
+                <article class="detail-item">
+                    <h3>Reliability first</h3>
+                    <p>Rebound is designed to fail safely. Integration components are wrapped in safeguards, and failures trigger controlled shutdowns rather than leaving applications in an inconsistent state. The goal is simple: background mods should never get in the way of your work.</p>
+                </article>
+                <article class="detail-item">
+                    <h3>Native WinUI</h3>
+                    <p>Rebound replacements are built using UWP and WinUI, following Fluent Design guidelines and good practices. They're designed to feel like a natural part of the operating system, because proper integration is a key part of functionality.</p>
+                </article>
+                <article class="detail-item">
+                    <h3>Standalone applications</h3>
+                    <p>Each replacement is an independent application, not an overlay on top of an existing program. This gives us control over the entire experience, eliminates dependencies on another application's runtime, and lets us develop features without inheriting limitations.</p>
+                </article>
+                <article class="detail-item">
+                    <h3>Windows remains intact</h3>
+                    <p>Rebound doesn't overwrite the applications you already use. When you need the original tool, you can launch it directly through the pizza button and switch back whenever you want. Rebound is designed to coexist with Windows instead of permanently modifying its core components.</p>
+                </article>
+                <article class="detail-item">
+                    <h3>Open source</h3>
+                    <p>Rebound is free and open source. Its development is transparent, and its architecture can be inspected and contributed to by the community. Third-party applications included or referenced by the project may have their own licensing terms.</p>
+                </article>
             </div>
-            <p class="technical-note">Rebound uses system integration techniques, including hooks and redirections, to connect its replacements with Windows. As with any system-level modification, review the project documentation and compatibility notes before installing. Rebound does not support Windows 10 or debloated Windows installations.</p>
+            <p class="technical-note">Rebound integrates with Windows and supported applications through system-level mechanisms, including hooks and redirections. These techniques involve runtime modification and may introduce compatibility issues or trigger antivirus detections. Rebound is not supported on Windows 10, modified or debloated Windows installations, or Wine/Proton.</p>
         </div>
     </section>
 
     <section class="wallpapers-section section-width" aria-labelledby="wallpapers-title">
         <div class="section-heading wallpaper-heading">
-            <p class="section-kicker">Made by the community</p>
             <h2 id="wallpapers-title">Wallpapers.</h2>
-            <p>A collection of Rebound artwork, made by hand. Select an image to preview it, or use its download action to save the original.</p>
+            <p>A refined collection of Rebound artwork, made by humans, for humans. Select an image to preview it, or download it in original quality.</p>
         </div>
         <div class="wallpaper-gallery">
             {#each wallpapers as wallpaper, i}
-                <article class="wallpaper-item">
-                    <button class="wallpaper-preview" type="button" onclick={() => showWallpaper(i)} aria-label={'Preview ' + wallpaper.title + ' ' + wallpaper.variant}>
+            <article class="wallpaper-item">
+                <button class="wallpaper-preview" type="button" onclick={()=> showWallpaper(i)} aria-label={'Preview ' + wallpaper.title + ' ' + wallpaper.variant}>
                         <img src={wallpaper.src} alt={wallpaper.title + ' — ' + wallpaper.variant} loading="lazy" />
                     </button>
-                    <div class="wallpaper-caption">
-                        <div><h3>{wallpaper.title}</h3><p>{wallpaper.variant}</p></div>
-                        <Fluent.Button onclick={() => downloadImage(wallpaper.src)}>Download</Fluent.Button>
+                <div class="wallpaper-caption">
+                    <div>
+                        <h3>{wallpaper.title}</h3>
+                        <p>{wallpaper.variant}</p>
                     </div>
-                </article>
+                    <Fluent.Button onclick={()=> downloadImage(wallpaper.src)}>Download</Fluent.Button>
+                </div>
+            </article>
             {/each}
         </div>
     </section>
@@ -834,18 +880,17 @@ function stopDrag(event: PointerEvent) {
     <section class="community-section" aria-labelledby="community-title">
         <div class="section-width community-inner">
             <div class="community-copy">
-                <p class="section-kicker">Built in the open</p>
                 <h2 id="community-title">Built by the community.</h2>
-                <p>Rebound grows through people who build, test, document, and share feedback. Contributions of all sizes help move the project forward.</p>
-                <Fluent.Button variant="accent" onclick={() => window.open('https://github.com/IviriusCommunity/Rebound/', '_blank', 'noopener')}>Contribute on GitHub</Fluent.Button>
+                <p>Rebound grows through people who build, test, document, and share feedback. Contributions of any size help move the project forward.</p>
+                <Fluent.Button variant="accent" onclick={()=> window.open('https://github.com/IviriusCommunity/Rebound/', '_blank', 'noopener')}>Contribute on GitHub</Fluent.Button>
             </div>
             <div class="contributors" aria-label="Rebound contributors">
                 {#each contributors as contributor (contributor.id)}
-                    <a class="contributor" href={contributor.html_url} target="_blank" rel="noopener noreferrer" title={contributor.login}>
-                        <img src={contributor.avatar_url} alt="" loading="lazy" />
-                        <span>{contributor.login}</span>
-                        <small>{contributor.contributions} contributions</small>
-                    </a>
+                <a class="contributor" href={contributor.html_url} target="_blank" rel="noopener noreferrer" title={contributor.login}>
+                    <img src={contributor.avatar_url} alt="" loading="lazy" />
+                    <span>{contributor.login}</span>
+                    <small>{contributor.contributions} contributions</small>
+                </a>
                 {/each}
             </div>
         </div>
@@ -853,20 +898,20 @@ function stopDrag(event: PointerEvent) {
 </main>
 
 {#if currentWallpaper}
-    <div class="wallpaper-lightbox" role="dialog" aria-modal="true" aria-label="Wallpaper preview" onclick={(event) => { if (event.target === event.currentTarget) closeWallpaper(); }}>
-        <div class="lightbox-content">
-            <div class="lightbox-toolbar">
-                <div><strong>{currentWallpaper.title}</strong><span>{currentWallpaper.variant}</span></div>
-                <Fluent.Button onclick={closeWallpaper}>Close</Fluent.Button>
-            </div>
-            <img class="lightbox-image" src={currentWallpaper.src} alt={currentWallpaper.title + ' — ' + currentWallpaper.variant} />
-            <div class="lightbox-controls">
-                <Fluent.Button onclick={() => moveWallpaper(-1)}>Previous</Fluent.Button>
-                <Fluent.Button variant="accent" onclick={() => downloadImage(currentWallpaper.src)}>Download wallpaper</Fluent.Button>
-                <Fluent.Button onclick={() => moveWallpaper(1)}>Next</Fluent.Button>
-            </div>
+<div class="wallpaper-lightbox" role="dialog" aria-modal="true" aria-label="Wallpaper preview" onclick={(event)=> { if (event.target === event.currentTarget) closeWallpaper(); }}>
+    <div class="lightbox-content">
+        <div class="lightbox-toolbar">
+            <div><strong>{currentWallpaper.title}</strong><span>{currentWallpaper.variant}</span></div>
+            <Fluent.Button onclick={closeWallpaper}>Close</Fluent.Button>
+        </div>
+        <img class="lightbox-image" src={currentWallpaper.src} alt={currentWallpaper.title + ' — ' + currentWallpaper.variant} />
+        <div class="lightbox-controls">
+            <Fluent.Button onclick={()=> moveWallpaper(-1)}>Previous</Fluent.Button>
+            <Fluent.Button variant="accent" onclick={()=> downloadImage(currentWallpaper.src)}>Download wallpaper</Fluent.Button>
+            <Fluent.Button onclick={()=> moveWallpaper(1)}>Next</Fluent.Button>
         </div>
     </div>
+</div>
 {/if}
 
 <style>
@@ -927,7 +972,7 @@ function stopDrag(event: PointerEvent) {
     .wallpaper-heading { margin-bottom: 48px; }
     .wallpaper-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 22px; }
     .wallpaper-item { min-width: 0; }
-    .wallpaper-preview { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; overflow: hidden; }
+    .wallpaper-preview { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; overflow: hidden; border-radius: 8px; }
     .wallpaper-preview img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform 180ms ease; }
     .wallpaper-preview:hover img { transform: scale(1.025); }
     .wallpaper-preview:focus-visible { outline: 2px solid var(--system-accent-color); outline-offset: 4px; }

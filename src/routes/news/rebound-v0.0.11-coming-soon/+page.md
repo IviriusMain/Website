@@ -1,7 +1,7 @@
 ---
 title: "Rebound v0.0.11 Coming Soon"
 avatar: "/Ivirius.png"
-publisher: "Ivirius"
+publisher: "Andrei Zaiț"
 date: "2026-11-05"
 header_image: "https://github.com/user-attachments/assets/b36bccab-8fe6-4e38-a483-33479592b811"
 ---
