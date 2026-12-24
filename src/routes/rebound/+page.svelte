@@ -789,7 +789,7 @@
                 {#if downloadTargets.store}
                 <Fluent.Button variant="accent" onclick={()=> window.open(downloadTargets.store, '_blank', 'noopener')}>Open Store</Fluent.Button>
                 {:else}
-                <Fluent.Button disabled>Coming soon</Fluent.Button>
+                <Fluent.Button disabled onclick={() => window.location.href = "./download/rebound"}>Coming soon</Fluent.Button>
                 {/if}
             </article>
             <article class="download-option">
@@ -797,14 +797,14 @@
                     <h3>x64 installer</h3>
                     <p>For standard Intel and AMD 64-bit Windows PCs.</p>
                 </div>
-                <Fluent.Button variant="accent" onclick={()=> window.location.assign(downloadTargets.x64)}>Download x64</Fluent.Button>
+                <Fluent.Button variant="accent" onclick={() => window.location.href = "./download/rebound/x64"}>Download x64</Fluent.Button>
             </article>
             <article class="download-option">
                 <div>
                     <h3>ARM64 installer</h3>
                     <p>For Windows devices powered by ARM processors, such as Copilot+ PCs on Snapdragon.</p>
                 </div>
-                <Fluent.Button variant="accent" onclick={()=> window.location.assign(downloadTargets.arm64)}>Download ARM64</Fluent.Button>
+                <Fluent.Button variant="accent" onclick={() => window.location.href = "./download/rebound/ARM64"}>Download ARM64</Fluent.Button>
             </article>
         </div>
         <p class="download-note">Rebound is designed for Windows 11 and later. It is recommended to use one of the latest builds to ensure proper compatibility. Read the <a href="/docs/rebound/getting-started/installing-rebound">installation guide</a> before installing.</p>

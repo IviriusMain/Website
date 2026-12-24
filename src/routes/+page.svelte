@@ -122,17 +122,31 @@
                     <h2 style="font-size: 24px; margin-top: 16px;">Rebound v0.0.11 - A Brand New Start</h2>
                     <p style="font-size: 14px;">The first mainstream release of Rebound, rebuilt from the ground up.</p>
 
-                    <Fluent.Button variant="accent" class="download-button" style="margin-top: 8px;" onclick={()=> goto('/download/rebound')}>
-                        <div style="display: flex; align-items: center; gap: 12px; padding: 4px;">
-                            <img src="/rebound/Package.svg" width="24" height="24" alt="" />
-                            <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px;">
-                                <span>Download Rebound Hub Installer</span>
-                                <span style="margin-top: -8px; font-size: 10px; opacity: 0.75;">
-                                    x64 and ARM64, MSIX bundle
-                                </span>
+                    <Fluent.MenuFlyout placement="bottom" alignment="start">
+                        <Fluent.Button
+                            variant="accent"
+                            class="download-button"
+                            style="margin-top: 8px;"
+                        >
+                            <div style="display: flex; align-items: center; gap: 12px; padding: 4px;">
+                                <span>Download Rebound Hub</span>
                             </div>
-                        </div>
-                    </Fluent.Button>
+                        </Fluent.Button>
+
+                        <svelte:fragment slot="flyout">
+                            <Fluent.MenuFlyoutItem disabled onclick={() => window.location.href = "./download/rebound"}>
+                                Microsoft Store
+                            </Fluent.MenuFlyoutItem>
+
+                            <Fluent.MenuFlyoutItem onclick={() => window.location.href = "./download/rebound/x64"}>
+                                Windows (x64)
+                            </Fluent.MenuFlyoutItem>
+
+                            <Fluent.MenuFlyoutItem onclick={() => window.location.href = "./download/rebound/ARM64"}>
+                                Windows (ARM64)
+                            </Fluent.MenuFlyoutItem>
+                        </svelte:fragment>
+                    </Fluent.MenuFlyout>
                 </div>
 
                 <div class="hero-image-container">
@@ -170,7 +184,7 @@
 
     <header class="section-head">
         <div class="section-logo"><img src="/home-page/apps/IviriusTextEditor.png" width="40" height="40" alt="" loading="lazy" />Ivirius Text Editor</div>
-        <h2 id="editors-title">WordPad is neglected. We gave it the WinUI treatment.</h2>
+        <h2 id="editors-title">WordPad is deprecated. We rebuilt it in WinUI.</h2>
         <p>The #1 WinUI WordPad replacement in the Microsoft Store, in a free edition and a Plus edition.</p>
     </header>
 
