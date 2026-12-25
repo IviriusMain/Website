@@ -2,7 +2,7 @@
 title: "Rebound v0.0.11 is out!"
 avatar: "/Ivirius.png"
 publisher: "Andrei Zaiț"
-date: "2026-11-05"
+date: "2026-12-25"
 header_image: "https://github.com/user-attachments/assets/0c512309-1106-4c8a-8472-408c1c09d341"
 ---
 
