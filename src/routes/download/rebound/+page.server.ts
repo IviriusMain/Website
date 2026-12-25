@@ -1,5 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 
 export function load() {
-	throw redirect(302, 'https://apps.microsoft.com/detail/9nhptdbxsnvd');
+    redirect(302, 'https://apps.microsoft.com/detail/9nhptdbxsnvd', {
+        external: true
+    });
 }
