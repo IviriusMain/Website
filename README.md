@@ -1,7 +1,7 @@
 <!-- Title -->
 <h1 align="center">
   <span style="display:inline-block; vertical-align:middle;">
-    <img width="32" height="32" alt="AppIcon" src="https://github.com/user-attachments/assets/351cba16-ae0f-46b8-951c-a0b50e17af51" />
+    <img width="32" height="32" alt="AppIcon" src="https://github.com/user-attachments/assets/5c77d318-4cb4-464f-8a01-a581dee8ed2d" />
   </span>
   <span style="display:inline-block; vertical-align:middle;">
     <strong>Ivirius Community Website</strong>
@@ -16,7 +16,7 @@
 Learn more about our projects and goals, read docs about various apps and tools, and easily contact us through our official website. Built with [Fluent Svelte](https://fluent-svelte.vercel.app/).
 
 <!-- Banner -->
-<img width="1919" alt="image" src="https://github.com/user-attachments/assets/c753c98d-d405-4dcd-ad6a-b256deddee8e" />
+<img width="1919" alt="image" src="https://github.com/user-attachments/assets/e7f2e872-c063-49de-bc6a-e7556ed59875" />
 
 <!-- Empty Space -->
 <p/>
