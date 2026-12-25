@@ -1,272 +1,401 @@
 <script lang="ts">
-	// Imports
 	import * as Fluent from 'fluent-svelte';
 	import 'fluent-svelte/theme.css';
-	import { goto } from '$app/navigation';
 
 	type NewsMeta = {
 		title: string;
-		date?: string;           // ISO: "2025-08-14"
-		header_image?: string;   // card/header image
+		date?: string;
+		header_image?: string;
 		avatar?: string;
 		publisher?: string;
+		description?: string;
 	};
 
 	type NewsItem = NewsMeta & { slug: string };
 
-	let headerTitle = '';
-	let headerImage = '';
-	let buttonText = 'Read more';
-	let buttonLink = '';
-	let cards: { title: string; image: string; link: string }[] = [];
-
-	// Eagerly import all markdown pages with front-matter
-	const modules = import.meta.glob('/src/routes/news/*/+page.md', { eager: true }) as Record<string, any>;
+	const modules = import.meta.glob('/src/routes/news/*/+page.md', {
+		eager: true
+	}) as Record<string, { metadata?: NewsMeta; frontmatter?: NewsMeta }>;
 
 	function pathToSlug(path: string) {
-		// "/src/routes/news/welcome/+page.md" -> "welcome"
 		return path.replace('/src/routes/news/', '').replace('/+page.md', '');
 	}
 
-	function parseDate(iso?: string) {
-		const t = iso ? Date.parse(iso) : NaN;
-		return Number.isNaN(t) ? 0 : t;
+	function parseDate(date?: string) {
+		const timestamp = date ? Date.parse(date) : Number.NaN;
+		return Number.isNaN(timestamp) ? 0 : timestamp;
 	}
 
-	// Build items immediately (works in SSR too, no onMount needed)
+	function formatDate(date?: string) {
+		if (!date || Number.isNaN(Date.parse(date))) return '';
+
+		return new Intl.DateTimeFormat(undefined, {
+			year: 'numeric',
+			month: 'long',
+			day: 'numeric'
+		}).format(new Date(date));
+	}
+
 	const allItems: NewsItem[] = Object.entries(modules)
 		.map(([path, mod]) => {
-			const meta: NewsMeta = mod?.metadata ?? mod?.frontmatter ?? {};
+			const metadata = mod?.metadata ?? mod?.frontmatter ?? {};
+
 			return {
 				slug: pathToSlug(path),
-				title: meta.title ?? '(untitled)',
-				date: meta.date,
-				header_image: meta.header_image,
-				avatar: meta.avatar,
-				publisher: meta.publisher
+				title: metadata.title ?? '',
+				date: metadata.date,
+				header_image: metadata.header_image,
+				avatar: metadata.avatar,
+				publisher: metadata.publisher,
+				description: metadata.description
 			};
 		})
-		// keep only items with a title and a valid-ish date (you can relax this if you like)
-		.filter((i) => i.title);
+		.filter((item) => item.title.trim().length > 0)
+		.sort((a, b) => parseDate(b.date) - parseDate(a.date));
 
-	// Sort newest → oldest by ISO date
-	allItems.sort((a, b) => parseDate(b.date) - parseDate(a.date));
-
-	// Header = newest
-	const [head, ...rest] = allItems;
-
-	if (head) {
-		headerTitle = head.title;
-		headerImage = head.header_image || '';
-		buttonLink = `/news/${head.slug}`;
-	}
-
-	// Cards: oldest → newest (so older items render first, newer appear later in the grid/flow)
-	const ordered = rest.slice().reverse();
-	cards = ordered.map((i) => ({
-		title: i.title,
-		image: i.header_image || '',
-		link: `/news/${i.slug}`
-	}));
+	const featured = allItems[0];
+	const articles = allItems.slice(1);
 </script>
 
-<!--Head-->
 <svelte:head>
-	<title>News - Ivirius Community</title>
-	<meta name="description" content="Ivirius Community news" />
-	<meta content="Ivirius Community" name="author" />
-	<meta content="#6ba4ff" name="theme-color" />
-	<meta property="og:image" content="https://ivirius.com/homepageheader.png" />
-	<meta property="og:image:alt" content="Ivirius Community" />
-	<meta property="og:image:type" content="image/png" />
+    <title>News - Ivirius Community</title>
+    <meta name="description" content="Ivirius Community official website" />
+    <meta name="author" content="Ivirius Community" />
+    <meta name="theme-color" content="#74b67f" />
+
+    <meta property="og:title" content="News - Ivirius Community" />
+    <meta property="og:description" content="The latest announcements, releases, and updates from Ivirius Community." />
+	{#if featured?.header_image}
+		<meta
+			property="og:image"
+			content={featured.header_image.startsWith('http')
+				? featured.header_image
+				: `https://ivirius.com${featured.header_image}`}
+		/>
+		<meta
+			property="twitter:image"
+			content={featured.header_image.startsWith('http')
+				? featured.header_image
+				: `https://ivirius.com${featured.header_image}`}
+		/>
+	{/if}
+    <meta property="og:image:alt" content="Ivirius Community" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1600" />
+    <meta property="og:image:height" content="900" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ivirius.com/" />
+    <meta property="og:site_name" content="Ivirius Community" />
+
+    <meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
-<header class="main-header">
-	<div class="main-header-image" style="background-image: url({headerImage});"></div>
-	<div class="header-content">
-		<div class="header-left">
-			<h1 class="header-title">{headerTitle}</h1>
-			<div class="header-buttons">
-				<Fluent.Button variant="accent" onclick={() => goto(buttonLink)}>
-					{buttonText}
+<main class="news-page">
+	{#if featured}
+		<section class="featured" aria-labelledby="featured-title">
+			<div class="featured-copy">
+				{#if featured.publisher}
+					<Fluent.TextBlock variant="bodyStrong" tag="p" class="publisher">
+						{featured.publisher}
+					</Fluent.TextBlock>
+				{/if}
+
+				<Fluent.TextBlock
+					variant="titleLarge"
+					tag="h1"
+					id="featured-title"
+					class="featured-title"
+				>
+					{featured.title}
+				</Fluent.TextBlock>
+
+				{#if featured.description}
+					<Fluent.TextBlock variant="bodyLarge" tag="p" class="featured-description">
+						{featured.description}
+					</Fluent.TextBlock>
+				{/if}
+
+				{#if featured.date}
+					<Fluent.TextBlock variant="caption" tag="p" class="featured-date">
+						<time datetime={featured.date}>{formatDate(featured.date)}</time>
+					</Fluent.TextBlock>
+				{/if}
+
+				<Fluent.Button variant="accent" href={`/news/${featured.slug}`}>
+					Read the story
 				</Fluent.Button>
 			</div>
-		</div>
-		<div class="header-right">
-			<img src={headerImage} alt={headerTitle} class="header-image" loading="lazy" width="1200" height="630" />
-		</div>
-	</div>
-</header>
 
-<div class="cards-container">
-	{#each cards as card}
-		<div class="card" onclick={() => goto(card.link)} aria-label={`Open ${card.title}`}>
-			<img src={card.image} alt={card.title} class="card-image" />
-			<div class="card-content">
-				<h2 class="card-title">{card.title}</h2>
+			{#if featured.header_image}
+				<a class="featured-media" href={`/news/${featured.slug}`} aria-label={`Read ${featured.title}`}>
+					<img src={featured.header_image} alt="" fetchpriority="high" />
+				</a>
+			{/if}
+		</section>
+	{/if}
+
+	<section class="articles-section" aria-labelledby="articles-title">
+		<header class="section-heading">
+			<div class="section-heading-copy">
+				<Fluent.TextBlock variant="title" tag="h2" id="articles-title">
+					{featured ? 'More stories' : 'Community news'}
+				</Fluent.TextBlock>
+				<Fluent.TextBlock variant="body" tag="p" class="section-description">
+					Announcements, product updates, and things happening across Ivirius Community.
+				</Fluent.TextBlock>
 			</div>
-</div>
-	{/each}
-</div>
+		</header>
+
+		{#if articles.length > 0}
+			<div class="article-grid">
+				{#each articles as article (article.slug)}
+					<article class="article-card">
+						{#if article.header_image}
+							<a class="article-image" href={`/news/${article.slug}`} aria-label={`Read ${article.title}`}>
+								<img src={article.header_image} alt="" loading="lazy" />
+							</a>
+						{/if}
+
+						<div class="article-content">
+							{#if article.publisher}
+								<Fluent.TextBlock variant="bodyStrong" tag="p" class="publisher">
+									{article.publisher}
+								</Fluent.TextBlock>
+							{/if}
+
+							<Fluent.TextBlock variant="subtitle" tag="h3" class="article-title">
+								{article.title}
+							</Fluent.TextBlock>
+
+							<div class="article-footer">
+								{#if article.date}
+									<Fluent.TextBlock variant="caption" tag="p">
+										<time datetime={article.date}>{formatDate(article.date)}</time>
+									</Fluent.TextBlock>
+								{/if}
+
+								<Fluent.Button variant="hyperlink" href={`/news/${article.slug}`}>
+									Read story
+								</Fluent.Button>
+							</div>
+						</div>
+					</article>
+				{/each}
+			</div>
+		{:else if !featured}
+			<div class="empty-state">
+				<Fluent.TextBlock variant="title" tag="h2">No news just yet</Fluent.TextBlock>
+				<Fluent.TextBlock variant="body" tag="p">
+					Updates from Ivirius Community will appear here.
+				</Fluent.TextBlock>
+			</div>
+		{:else}
+			<Fluent.TextBlock variant="body" tag="p" class="single-story">
+				You’re all caught up. Check back for the next community update.
+			</Fluent.TextBlock>
+		{/if}
+	</section>
+</main>
 
 <style>
-	/* Main Header Styles */
-	.main-header {
-		position: relative;
-		height: 400px; /* adjust as needed */
-		overflow: hidden;
+	:global(body) {
+		background: var(--fds-solid-background-base);
+		color: var(--fds-text-primary);
 	}
 
-	.main-header-image {
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		background-size: cover;
-		background-position: center;
-		background-repeat: no-repeat;
-
-		mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0));
-		mask-repeat: no-repeat;
-		mask-size: cover;
-		z-index: 0;
+	.news-page {
+		--news-content-width: 1200px;
+		width: min(var(--news-content-width), calc(100% - 64px));
+		margin-inline: auto;
+		padding-block: 48px 80px;
 	}
 
-	.header-content {
-		position: relative;
-		z-index: 1;
+	.featured {
+		display: grid;
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+		align-items: center;
+		gap: 48px;
+		padding-bottom: 48px;
+		border-bottom: 1px solid var(--fds-divider-stroke-default);
+	}
+
+	.featured-copy {
 		display: flex;
-		justify-content: space-between;
-		max-width: 1200px;
-		margin-left: auto;
-		margin-right: auto;
-	}
-
-	.header-left {
-		flex: 1;
-		max-width: 50%;
-		margin-left: 48px;
-		display: flex;
-		flex-direction: column;
 		align-items: flex-start;
-		align-self: center;
+		flex-direction: column;
+		gap: 16px;
 	}
 
-	.header-title {
-		font-size: 2rem;
-		font-weight: 600;
-		margin-bottom: 16px;
-		text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+	.publisher {
+		margin: 0;
+		color: var(--fds-accent-text-primary);
 	}
 
-	.header-buttons {
-		display: flex;
-		gap: 8px;
+	.featured-title,
+	.featured-description,
+	.featured-date {
+		margin: 0;
 	}
 
-	.header-right {
-		flex: 1;
-		max-width: 50%;
-		padding: 16px;
-		height: 320px;
-		position: relative;
+	.featured-title {
+		max-width: 18ch;
+	}
+
+	.featured-description {
+		max-width: 52ch;
+		color: var(--fds-text-secondary);
+	}
+
+	.featured-date {
+		color: var(--fds-text-secondary);
+	}
+
+	.featured-media {
+		display: block;
 		overflow: hidden;
+		aspect-ratio: 16 / 10;
+		background: var(--fds-solid-background-secondary);
+		border-radius: 4px;
 	}
 
-	.header-image {
+	.featured-media img,
+	.article-image img {
+		display: block;
 		width: 100%;
 		height: 100%;
-		object-fit: cover; /* fills container while preserving aspect ratio */
-		border-radius: 8px;
-		margin: 0; /* optional, remove margin if you want it flush */
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-		border: 1px solid var(--fds-card-stroke-default);
-	}
-
-@media (max-width: 800px) {
-    .header-content {
-        flex-direction: column;
-        align-items: center; /* centers content horizontally */
-        max-width: 90%; /* optional: reduce width on smaller screens */
-    }
-
-    .header-left,
-    .header-right {
-        max-width: 100%; /* take full width */
-        margin-left: 0; /* remove left margin */
-        padding: 0; /* optional, adjust padding as needed */
-    }
-
-    .header-left {
-        align-items: center; /* center the text/buttons horizontally */
-        text-align: center; /* optional, for better text alignment */
-    }
-
-    .header-right {
-        height: auto; /* let image container adapt to content */
-        padding: 16px 0; /* optional, add vertical spacing */
-    }
-
-    .header-image {
-        width: 100%;
-    }
-}
-
-	* {
-		box-sizing: border-box;
-	}
-
-	.cards-container {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 16px;
-		justify-content: center; /* Center cards horizontally */
-		align-items: center; /* Align cards vertically */
-		padding: 20px;
-		max-width: 1200px;
-		margin-left: auto;
-		margin-right: auto;
-	}
-
-	.card {
-		width: 320px;
-		height: 320px;
-		display: flex;
-		flex-direction: column;
-		border-radius: 6px;
-		border-width: 1px;
-		border-style: solid;
-		border-color: var(--fds-card-stroke-default);
-		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-		overflow: hidden;
-		background: var(--fds-control-fill-default);
-		transition: transform 0.3s ease;
-	}
-
-	.card:hover {
-		transform: scale(1.02);
-	}
-	.card:active {
-		transform: scale(0.98);
-	}
-	.card-image {
-		width: 100%;
-		height: 160px;
 		object-fit: cover;
 	}
 
-	.card-content {
-		flex: 1;
-		padding: 16px;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
+	.featured-media:focus-visible,
+	.article-image:focus-visible {
+		outline: 2px solid var(--fds-focus-stroke-outer);
+		outline-offset: 3px;
 	}
 
-	.card-title {
-		margin-top: -4px;
-		font-size: 1.3em;
-		font-weight: 600;
+	.articles-section {
+		padding-top: 40px;
+	}
+
+	.section-heading {
+		margin-bottom: 24px;
+	}
+
+	.section-heading-copy {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 8px;
+	}
+
+	.section-heading-copy :global(h2),
+	.section-heading-copy :global(p) {
+		margin: 0;
+	}
+
+	.section-description {
+		color: var(--fds-text-secondary);
+	}
+
+	.article-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 28px 24px;
+	}
+
+	.article-card {
+		display: flex;
+		min-width: 0;
+		flex-direction: column;
+	}
+
+	.article-image {
+		display: block;
+		overflow: hidden;
+		aspect-ratio: 16 / 9;
+		background: var(--fds-solid-background-secondary);
+		border-radius: 8px;
+	}
+
+	.article-content {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 10px;
+		padding-top: 16px;
+	}
+
+	.article-title {
+		margin: 0;
+	}
+
+	.article-footer {
+		display: flex;
+		width: 100%;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		margin-top: auto;
+		padding-top: 16px;
+	}
+
+	.article-footer p {
+		margin: 0;
+		color: var(--fds-text-secondary);
+	}
+
+	.empty-state {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 8px;
+		padding-block: 32px;
+	}
+
+	.empty-state h2,
+	.empty-state p,
+	.single-story {
+		margin: 0;
+	}
+
+	.single-story {
+		padding-block: 20px;
+		color: var(--fds-text-secondary);
+	}
+
+	@media (max-width: 900px) {
+		.article-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.featured {
+			gap: 32px;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.news-page {
+			width: min(100% - 36px, var(--news-content-width));
+			padding-block: 32px 56px;
+		}
+
+		.featured {
+			grid-template-columns: 1fr;
+			gap: 24px;
+			padding-bottom: 32px;
+		}
+
+		.featured-title {
+			max-width: none;
+		}
+
+		.articles-section {
+			padding-top: 32px;
+		}
+
+		.article-grid {
+			grid-template-columns: 1fr;
+			gap: 28px;
+		}
 	}
 </style>

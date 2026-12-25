@@ -1,97 +1,160 @@
+
 <script lang="ts">
-	//Imports
 	import * as Fluent from 'fluent-svelte';
 	import 'fluent-svelte/theme.css';
 	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
 
-	//Variables
-	let open = false;
+	type HCaptcha = {
+		render: (container: string, options: Record<string, unknown>) => string | number;
+		execute: (widgetId: string | number) => void;
+		reset: (widgetId: string | number) => void;
+	};
+
+	declare global {
+		interface Window {
+			hcaptcha?: HCaptcha;
+		}
+	}
+
+	const products = [
+		{ name: 'Ivirius Text Editor', repo: 'IviriusMain/Ivirius-Text-Editor' },
+		{ name: 'Ivirius Text Editor Plus', repo: 'IviriusMain/Ivirius-Text-Editor' },
+		{ name: 'Rebound', repo: 'IviriusCommunity/Rebound' },
+		{ name: 'Other', repo: null }
+	] as const;
+
+	let selectedProduct: (typeof products)[number]['name'] =
+		'Ivirius Text Editor';
+
+	$: selectedRepo =
+		products.find((product) => product.name === selectedProduct)?.repo ?? null;
+
+	$: issuesUrl = selectedRepo
+		? `https://github.com/${selectedRepo}/issues/new`
+		: null;
+
+	let statusOpen = false;
 	let errorMessage = '';
+	let severity = 'critical';
 
 	let email = '';
 	let subject = '';
 	let message = '';
-	let hcaptchaLoaded = false;
-	let hcaptchaWidget: any;
-	let captchaToken = '';
-	let severity = 'critical';
 
-	// Load hCaptcha script
+	let hcaptchaLoaded = false;
+	let hcaptchaWidget: string | number | undefined;
+	let captchaToken = '';
+	let isSending = false;
+
+	let scriptElement: HTMLScriptElement | undefined;
+
 	onMount(() => {
-		const script = document.createElement('script');
-		script.src = 'https://js.hcaptcha.com/1/api.js?render=explicit';
-		script.async = true;
-		script.defer = true;
-		script.onload = initHCaptcha;
-		document.head.appendChild(script);
+		if (window.hcaptcha) {
+			initHCaptcha();
+		} else {
+			scriptElement = document.createElement('script');
+			scriptElement.src =
+				'https://js.hcaptcha.com/1/api.js?render=explicit';
+			scriptElement.async = true;
+			scriptElement.defer = true;
+			scriptElement.onload = initHCaptcha;
+			scriptElement.onerror = () =>
+				showMessage(
+					'Captcha could not be loaded. Please try again later.',
+					'critical'
+				);
+
+			document.head.appendChild(scriptElement);
+		}
 
 		return () => {
-			document.head.removeChild(script);
+			if (scriptElement?.parentNode) {
+				scriptElement.parentNode.removeChild(scriptElement);
+			}
 		};
 	});
 
 	function initHCaptcha() {
-		if (window.hcaptcha) {
-			hcaptchaLoaded = true;
-			renderCaptcha();
-		}
+		if (!window.hcaptcha) return;
+
+		hcaptchaLoaded = true;
+		renderCaptcha();
 	}
 
 	function renderCaptcha() {
-		if (hcaptchaLoaded && !hcaptchaWidget && document.getElementById('h-captcha-container')) {
-			hcaptchaWidget = window.hcaptcha.render('h-captcha-container', {
+		if (
+			!hcaptchaLoaded ||
+			hcaptchaWidget !== undefined ||
+			!window.hcaptcha ||
+			!document.getElementById('h-captcha-container')
+		) {
+			return;
+		}
+
+		hcaptchaWidget = window.hcaptcha.render(
+			'h-captcha-container',
+			{
 				sitekey: '4508becc-db6e-4e9e-8756-f5b8a042dfdc',
-				size: 'invisible', // This makes it invisible
+				size: 'invisible',
 				callback: onCaptchaVerified,
 				'expired-callback': onCaptchaExpired,
 				'error-callback': onCaptchaError
-			});
-		}
+			}
+		);
 	}
 
-	function onCaptchaVerified(token) {
+	function showMessage(text: string, level: string) {
+		severity = level;
+		errorMessage = text;
+		statusOpen = true;
+	}
+
+	function onCaptchaVerified(token: string) {
 		captchaToken = token;
-		proceedWithFormSubmission();
+		void proceedWithFormSubmission();
 	}
 
 	function onCaptchaExpired() {
 		captchaToken = '';
-		severity = 'critical';
-		errorMessage = 'Captcha expired. Please try again.';
-		open = true;
+		showMessage(
+			'Verification expired. Please try sending your message again.',
+			'critical'
+		);
 	}
 
-	function onCaptchaError(error) {
-		severity = 'critical';
-		errorMessage = 'Captcha error occurred. Please try again.';
-		open = true;
+	function onCaptchaError() {
+		showMessage(
+			'Verification failed. Please try again.',
+			'critical'
+		);
 	}
 
-	function validateEmail(email) {
-		const re = /\S+@\S+\.\S+/;
-		return re.test(email);
+	function validateEmail(value: string) {
+		return /^\S+@\S+\.\S+$/.test(value.trim());
 	}
 
 	function validateForm() {
 		if (!validateEmail(email)) {
-			severity = 'critical';
-			errorMessage = 'Email is not valid!';
-			open = true;
+			showMessage(
+				'Enter a valid email address so we can reply.',
+				'critical'
+			);
 			return false;
 		}
 
-		if (subject.length < 5) {
-			severity = 'caution';
-			errorMessage = 'Subject must be at least 5 characters long!';
-			open = true;
+		if (subject.trim().length < 5) {
+			showMessage(
+				'The subject must be at least 5 characters long.',
+				'caution'
+			);
 			return false;
 		}
 
-		if (message.length < 25) {
-			severity = 'caution';
-			errorMessage = 'Message must be at least 25 characters long!';
-			open = true;
+		if (message.trim().length < 25) {
+			showMessage(
+				'The message must be at least 25 characters long.',
+				'caution'
+			);
 			return false;
 		}
 
@@ -99,197 +162,426 @@
 	}
 
 	function handleSendClick() {
-		if (!validateForm()) return;
+		if (isSending || !validateForm()) return;
 
-		if (hcaptchaLoaded && hcaptchaWidget) {
-			// Execute captcha challenge - this will trigger the captcha verification flow
-			window.hcaptcha.execute(hcaptchaWidget);
-		} else {
-			severity = 'critical';
-			errorMessage = 'Captcha not loaded. Please try again later.';
-			open = true;
+		if (
+			!hcaptchaLoaded ||
+			hcaptchaWidget === undefined ||
+			!window.hcaptcha
+		) {
+			showMessage(
+				'Verification is still loading. Please try again in a moment.',
+				'critical'
+			);
+			return;
 		}
+
+		window.hcaptcha.execute(hcaptchaWidget);
 	}
 
 	async function proceedWithFormSubmission() {
 		if (!captchaToken) {
-			severity = 'attention';
-			errorMessage = 'Please complete the captcha verification.';
-			open = true;
+			showMessage(
+				'Please complete the verification before sending.',
+				'attention'
+			);
 			return;
 		}
 
-		const webhookUrl = 'https://ivirius-contact-host.vercel.app/contact';
+		isSending = true;
+
 		const payload = new FormData();
-		payload.append('email', email);
-		payload.append('subject', subject);
-		payload.append('message', message);
+		payload.append('email', email.trim());
+		payload.append('subject', subject.trim());
+		payload.append('message', message.trim());
+		payload.append('product', selectedProduct);
 		payload.append('h-captcha-response', captchaToken);
 
 		try {
-			const response = await fetch(webhookUrl, {
-				method: 'POST',
-				body: payload
-			});
+			const response = await fetch(
+				'https://ivirius-contact-host.vercel.app/contact',
+				{
+					method: 'POST',
+					body: payload
+				}
+			);
+
+			if (response.status === 429) {
+				showMessage(
+					'You are sending messages too quickly. Please wait a little before trying again.',
+					'critical'
+				);
+				return;
+			}
 
 			if (!response.ok) {
-				if (response.status === 429) {
-					severity = 'critical';
-					errorMessage = 'Rate limited!';
-					open = true;
-					return;
-				} else {
-					severity = 'critical';
-					errorMessage = 'Failed to send message!';
-					open = true;
-					return;
-				}
+				showMessage(
+					'Your message could not be sent. Please try again later.',
+					'critical'
+				);
+				return;
 			}
 
-			if (response.ok == true) {
-				severity = 'success';
-				errorMessage = 'Thank you for contacting us. We will reach out to you as soon as possible.';
-				open = true;
+			showMessage(
+				'Message sent. Thank you for getting in touch.',
+				'success'
+			);
+
+			email = '';
+			subject = '';
+			message = '';
+		} catch {
+			showMessage(
+				'A network error prevented your message from being sent.',
+				'critical'
+			);
+		} finally {
+			if (window.hcaptcha && hcaptchaWidget !== undefined) {
+				window.hcaptcha.reset(hcaptchaWidget);
 			}
 
-			const data = await response.json();
-			console.log(data);
-		} catch (error) {
-			errorMessage = 'Error';
-			open = true;
+			captchaToken = '';
+			isSending = false;
 		}
-
-		// Reset the captcha
-		window.hcaptcha.reset(hcaptchaWidget);
-		captchaToken = '';
-
-		// Clear the form
-		email = '';
-		subject = '';
-		message = '';
 	}
 </script>
 
-<!--Head-->
 <svelte:head>
-	<title>Ivirius</title>
-	<meta name="description" content="Ivirius official website" />
+    <title>Contact - Ivirius Community</title>
+    <meta name="description" content="Contact the Ivirius team about our apps, report an issue, or share feedback." />
+    <meta name="author" content="Ivirius Community" />
+    <meta name="theme-color" content="#74b67f" />
+
+    <meta property="og:title" content="Contact - Ivirius Community" />
+    <meta property="og:description" content="Contact the Ivirius team about our apps, report an issue, or share feedback." />
+    <meta property="og:image" content="https://ivirius.com/CommunityBanner.png" />
+    <meta property="og:image:secure_url" content="https://ivirius.com/CommunityBanner.png" />
+    <meta property="og:image:alt" content="Ivirius Community" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1600" />
+    <meta property="og:image:height" content="900" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ivirius.com/" />
+    <meta property="og:site_name" content="Ivirius Community" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://ivirius.com/CommunityBanner.png" />
 </svelte:head>
 
-<!--Title-->
-<section class="centered-section">
-	<h1>
-		<Fluent.TextBlock variant="titleLarge">Contact us</Fluent.TextBlock>
-	</h1>
-</section>
-
-<!--Ivirius Text Editor Plus-->
-<section class="margin-section">
-	<Fluent.InfoBar bind:severity={severity} id="errmessage" bind:open>{errorMessage}</Fluent.InfoBar>
-	<h1>
-		<Fluent.TextBox
-			placeholder="Email"
-			type="email"
-			style="width: 100%; box-sizing: border-box;"
-			bind:value={email}
-		/>
-	</h1>
-	<h2>
-		<Fluent.TextBox
-			placeholder="Subject"
-			style="width: 100%; box-sizing: border-box;"
-			bind:value={subject}
-		/>
-	</h2>
-	<h3>
-		<textarea placeholder="Message" bind:value={message} />
-	</h3>
-	<div id="h-captcha-container"></div>
-</section>
-
-<section class="right-section">
-	<Fluent.Button
-		variant="hyperlink"
-		style="width: auto; float: right;"
-		onclick={() => (window.location.href = 'https://dsc.gg/ivirius')}
+<main class="contact-page">
+	<Fluent.ContentDialog
+		open={true}
+		title="Contact Ivirius"
+		size="max"
+		closable={false}
 	>
-		Contact Us on Discord
-	</Fluent.Button>
-	<div style="width: 8px;" />
-	<Fluent.Button style="width: 120px; float: right;" variant="accent" onclick={handleSendClick}>
-		Send
-	</Fluent.Button>
-</section>
+		<p class="dialog-description">
+			Questions, feedback, or something that needs fixing?
+			Send a message to the Ivirius team.
+		</p>
 
-<!--Styles-->
+		<Fluent.InfoBar
+			id="contact-status"
+			bind:severity
+			bind:open={statusOpen}
+			title={severity === 'success' ? 'Message sent' : 'Contact form'}
+			message={errorMessage}
+		/>
+
+		<div class="form-fields">
+			<fieldset class="product-field">
+				<legend>What is this about? *</legend>
+
+				<p class="field-description">
+					Select the product most relevant to your message.
+				</p>
+
+				<div class="product-options">
+					{#each products as product}
+						<Fluent.RadioButton
+							bind:group={selectedProduct}
+							value={product.name}
+						>
+							{product.name}
+						</Fluent.RadioButton>
+					{/each}
+				</div>
+			</fieldset>
+
+			<div class="field">
+				<label for="contact-email">Email address *</label>
+
+				<Fluent.TextBox
+					id="contact-email"
+					type="email"
+					placeholder="you@example.com"
+					bind:value={email}
+					style="width: 100%;"
+				/>
+			</div>
+
+			<div class="field">
+				<label for="contact-subject">Subject *</label>
+
+				<Fluent.TextBox
+					id="contact-subject"
+					placeholder="A short summary"
+					bind:value={subject}
+					style="width: 100%;"
+				/>
+			</div>
+
+			<div class="field message-field">
+				<label for="contact-message">Message *</label>
+
+				<div class="message-textbox">
+					<textarea
+						id="contact-message"
+						placeholder="Include the details that will help us understand your question or reproduce the issue."
+						bind:value={message}
+						required
+						minlength="25"
+					></textarea>
+					<div class="message-textbox-underline"></div>
+				</div>
+
+				<p class="field-description">
+					For bug reports, include the expected behavior,
+					what happened instead, and steps to reproduce it.
+				</p>
+			</div>
+		</div>
+
+		<div id="h-captcha-container" aria-hidden="true"></div>
+
+		<p class="privacy-note">
+			Your details are used only to respond to this message.
+		</p>
+
+		<div slot="footer" class="dialog-actions">
+			{#if issuesUrl}
+				<Fluent.Button
+					variant="standard"
+					href={issuesUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					GitHub issues
+				</Fluent.Button>
+			{/if}
+
+			<Fluent.Button
+				variant="standard"
+				href="./discord"
+			>
+				Discord
+			</Fluent.Button>
+
+			<Fluent.Button
+				variant="standard"
+				href="./fluxer"
+			>
+				Fluxer
+			</Fluent.Button>
+
+			<Fluent.Button
+				variant="accent"
+				onclick={handleSendClick}
+				disabled={isSending}
+			>
+				{isSending ? 'Sending…' : 'Send'}
+			</Fluent.Button>
+		</div>
+	</Fluent.ContentDialog>
+</main>
+
 <style>
-	/*Import theme*/
-	@import url('https://unpkg.com/fluent-svelte/theme.css');
-
-	/* Some base styles to get things looking right. */
 	:global(body) {
-		/*Background color*/
-		background-color: var(--fds-solid-background-base);
-
-		/*Background color*/
+		margin: 0;
+		background: var(--fds-solid-background-base);
 		color: var(--fds-text-primary);
 	}
 
-	textarea {
-		min-height: 150px;
+	.contact-page {
+		min-height: 100vh;
+	}
+
+	.dialog-description {
+		margin: 0 0 20px;
+		color: var(--fds-text-secondary);
+		font-size: 13px;
+		line-height: 1.5;
+	}
+
+	#contact-status {
+		margin-bottom: 20px;
+	}
+
+	.form-fields {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 18px;
+	}
+
+	.product-field {
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.product-field legend,
+	.field label {
+		display: block;
+		margin-bottom: 8px;
+		color: var(--fds-text-primary);
+		font-size: 14px;
+		font-weight: 600;
+	}
+
+	.product-options {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px 18px;
+		margin-top: 12px;
+	}
+
+	.field {
+		display: flex;
+		min-width: 0;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.field-description {
+		margin: 0;
+		color: var(--fds-text-secondary);
+		font-size: 12px;
+		line-height: 1.5;
+		font-weight: 400;
+	}
+
+	.message-textbox {
+		position: relative;
+		display: flex;
 		width: 100%;
 		box-sizing: border-box;
-		padding: 10px;
-		resize: none;
 		border: 1px solid var(--fds-control-stroke-default);
+		border-radius: var(--fds-control-corner-radius, 4px);
 		background-color: var(--fds-control-fill-default);
-		font-family: Arial, sans-serif;
-		border-radius: 4px;
-		border-bottom: 1px solid var(--fds-control-strong-stroke-default);
+		overflow: hidden;
+	}
+
+	.message-textbox:hover {
+		background-color: var(--fds-control-fill-secondary);
+	}
+
+	.message-textbox:focus-within {
+		background-color: var(--fds-control-fill-input-active);
+	}
+
+	.message-textbox textarea {
+		display: block;
+		box-sizing: border-box;
+		flex: 1 1 auto;
+		width: 100%;
+		min-width: 0;
+		min-height: 150px;
+		margin: 0;
+		padding: 9px 10px 12px;
+		border: 0;
+		outline: 0;
+		border-radius: inherit;
+		background: transparent;
 		color: var(--fds-text-primary);
+		font: inherit;
+		font-size: 14px;
+		line-height: 1.5;
+		resize: vertical;
 	}
 
-	textarea:focus {
-		/* Styles for focus state */
-		border: 1px solid var(--fds-control-stroke-default);
+	.message-textbox textarea::placeholder {
+		color: var(--fds-text-secondary);
+		opacity: 1;
+	}
+
+	.message-textbox:focus-within textarea::placeholder {
+		color: var(--fds-text-tertiary);
+	}
+
+	.message-textbox-underline {
+		position: absolute;
+		inset: -1px;
+		pointer-events: none;
+		border-radius: inherit;
+		overflow: hidden;
+	}
+
+	.message-textbox-underline::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-bottom: 1px solid var(--fds-control-strong-stroke-default);
+	}
+
+	.message-textbox:focus-within .message-textbox-underline::after {
 		border-bottom: 2px solid var(--fds-accent-default);
-		outline: none; /* Remove default outline */
-		background: var(--fds-control-fill-input-active);
 	}
 
-	textarea:hover:not(:focus) {
-		background: var(--fds-control-fill-secondary);
+	.privacy-note {
+		margin: 18px 0 0;
+		color: var(--fds-text-secondary);
+		font-size: 12px;
+		line-height: 1.5;
 	}
 
-	/*Centered section*/
-	.centered-section {
-		text-align: center;
-		margin: 0 auto;
-		padding: 32px;
-		max-width: 640px;
+	.dialog-actions {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		align-items: stretch;
+		gap: 8px;
+		width: 100%;
 	}
 
-	/*Right aligned section*/
-	.right-section {
-		text-align: right;
-		margin: auto;
-		padding: 32px;
-		max-width: 640px;
-		display: flex;
-		justify-content: flex-end;
-		justify-items: flex-end;
-		margin-top: -32px;
+	.dialog-actions :global(.button) {
+		width: 100%;
+		min-width: 0;
 	}
 
-	/*Left aligned centered section*/
-	.margin-section {
-		margin: 0 auto;
-		padding: 0px;
-		max-width: 640px;
-	}
-
-	/* hCaptcha container - for an invisible captcha we don't need special styling */
 	#h-captcha-container {
-		display: none; /* The container is hidden as we're using invisible captcha */
+		display: none;
+	}
+
+	:global(.content-dialog) {
+		max-height: calc(100dvh - 24px);
+		display: flex;
+		flex-direction: column;
+	}
+
+	:global(.content-dialog-body) {
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	:global(.content-dialog-footer) {
+		flex-shrink: 0;
+	}
+
+	@supports not (height: 100dvh) {
+		:global(.content-dialog) {
+			max-height: calc(100vh - 24px);
+		}
+	}
+
+	@media (max-width: 480px) {
+		.dialog-actions {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			justify-content: stretch;
+		}
+
+		.dialog-actions :global(.button) {
+			flex: 1 1 auto;
+		}
 	}
 </style>

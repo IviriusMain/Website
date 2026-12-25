@@ -1,7 +1,7 @@
 ---
 title: "Welcome to Ivirius Community news!"
 avatar: "/Ivirius.png"
-publisher: "Ivirius"
+publisher: "Andrei Zaiț"
 date: "2025-08-13"
 header_image: "https://github.com/user-attachments/assets/c753c98d-d405-4dcd-ad6a-b256deddee8e"
 ---
