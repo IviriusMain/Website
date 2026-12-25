@@ -104,7 +104,7 @@
                     <p>
                         <Fluent.Button variant="hyperlink" onclick={()=> window.open("https://ivirius.com/discord")}>Discord</Fluent.Button>
                         <Fluent.Button variant="hyperlink" onclick={()=> window.open("https://ivirius.com/fluxer")}>Fluxer</Fluent.Button>
-                        <Fluent.Button variant="hyperlink" onclick={()=> window.open("https://www.youtube.com/@ivirius-official")}>YouTube</Fluent.Button>
+                        <Fluent.Button variant="hyperlink" onclick={()=> window.open("https://www.youtube.com/@ivirius-community")}>YouTube</Fluent.Button>
                         <Fluent.Button variant="hyperlink" onclick={()=> window.open("https://x.com/IviriusOfficial")}>Twitter / X</Fluent.Button>
                         <Fluent.Button variant="hyperlink" onclick={()=> window.open("https://bsky.app/profile/ivirius-official.bsky.social")}>BlueSky</Fluent.Button>
                         <Fluent.Button variant="hyperlink" onclick={()=> window.open("https://www.instagram.com/ivirius.software/")}>Instagram</Fluent.Button>

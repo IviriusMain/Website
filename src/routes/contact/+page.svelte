@@ -247,11 +247,25 @@
 </script>
 
 <svelte:head>
-	<title>Contact · Ivirius</title>
-	<meta
-		name="description"
-		content="Contact the Ivirius team about our apps, report an issue, or share feedback."
-	/>
+    <title>Contact - Ivirius Community</title>
+    <meta name="description" content="Contact the Ivirius team about our apps, report an issue, or share feedback." />
+    <meta name="author" content="Ivirius Community" />
+    <meta name="theme-color" content="#74b67f" />
+
+    <meta property="og:title" content="Contact - Ivirius Community" />
+    <meta property="og:description" content="Contact the Ivirius team about our apps, report an issue, or share feedback." />
+    <meta property="og:image" content="https://ivirius.com/CommunityBanner.png" />
+    <meta property="og:image:secure_url" content="https://ivirius.com/CommunityBanner.png" />
+    <meta property="og:image:alt" content="Ivirius Community" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1600" />
+    <meta property="og:image:height" content="900" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ivirius.com/" />
+    <meta property="og:site_name" content="Ivirius Community" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://ivirius.com/CommunityBanner.png" />
 </svelte:head>
 
 <main class="contact-page">

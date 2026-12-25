@@ -32,15 +32,32 @@
 <svelte:head>
   {#if currentPageMeta}
     <title>{currentPageMeta.title} - Ivirius Community</title>
+    <meta property="og:title" content="{currentPageMeta.title} - Ivirius Community" />
     {#if currentPageMeta.description}
       <meta name="description" content={currentPageMeta.description} />
+    <meta property="og:description" content="{currentPageMeta.description}" />
     {/if}
   {:else}
+    <meta property="og:title" content="Documentation - Ivirius Community" />
     <title>Documentation - Ivirius Community</title>
+    <meta property="og:description" content="Ivirius Community official website" />
     <meta name="description" content="Ivirius Community documentation" />
   {/if}
-  <meta content="Ivirius Community" name="author" />
-  <meta content="#6ba4ff" name="theme-color" />
+    <meta name="author" content="Ivirius Community" />
+    <meta name="theme-color" content="#74b67f" />
+
+    <meta property="og:image" content="https://ivirius.com/CommunityBanner.png" />
+    <meta property="og:image:secure_url" content="https://ivirius.com/CommunityBanner.png" />
+    <meta property="og:image:alt" content="Ivirius Community" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1600" />
+    <meta property="og:image:height" content="900" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ivirius.com/" />
+    <meta property="og:site_name" content="Ivirius Community" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://ivirius.com/CommunityBanner.png" />
 </svelte:head>
 
 <div class="docs-layout">

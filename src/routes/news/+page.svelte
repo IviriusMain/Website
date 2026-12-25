@@ -58,13 +58,13 @@
 </script>
 
 <svelte:head>
-	<title>News - Ivirius Community</title>
-	<meta
-		name="description"
-		content="The latest announcements, releases, and updates from Ivirius Community."
-	/>
-	<meta name="author" content="Ivirius Community" />
-	<meta name="theme-color" content="#6ba4ff" />
+    <title>News - Ivirius Community</title>
+    <meta name="description" content="Ivirius Community official website" />
+    <meta name="author" content="Ivirius Community" />
+    <meta name="theme-color" content="#74b67f" />
+
+    <meta property="og:title" content="News - Ivirius Community" />
+    <meta property="og:description" content="The latest announcements, releases, and updates from Ivirius Community." />
 	{#if featured?.header_image}
 		<meta
 			property="og:image"
@@ -72,7 +72,22 @@
 				? featured.header_image
 				: `https://ivirius.com${featured.header_image}`}
 		/>
+		<meta
+			property="twitter:image"
+			content={featured.header_image.startsWith('http')
+				? featured.header_image
+				: `https://ivirius.com${featured.header_image}`}
+		/>
 	{/if}
+    <meta property="og:image:alt" content="Ivirius Community" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1600" />
+    <meta property="og:image:height" content="900" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ivirius.com/" />
+    <meta property="og:site_name" content="Ivirius Community" />
+
+    <meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <main class="news-page">

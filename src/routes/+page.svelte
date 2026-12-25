@@ -83,12 +83,12 @@
 </script>
 
 <svelte:head>
-    <title>Ivirius Community - Home</title>
+    <title>Home - Ivirius Community</title>
     <meta name="description" content="Ivirius Community official website" />
     <meta name="author" content="Ivirius Community" />
     <meta name="theme-color" content="#74b67f" />
 
-    <meta property="og:title" content="Ivirius Community - Home" />
+    <meta property="og:title" content="Home - Ivirius Community" />
     <meta property="og:description" content="Ivirius Community official website" />
     <meta property="og:image" content="https://ivirius.com/CommunityBanner.png" />
     <meta property="og:image:secure_url" content="https://ivirius.com/CommunityBanner.png" />
